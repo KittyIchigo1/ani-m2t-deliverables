@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project ANI · Mars to Table Deliverables</title>
+<meta name="description" content="Submission deliverables for Project ANI (Adaptive Nourishment Infrastructure), Chinyere Ukeje's entry in NASA's Deep Space Food Challenge: Mars to Table.">
+<meta property="og:title" content="Project ANI · First Place, Mars to Table">
+<meta property="og:description" content="The table that never goes empty. Video, Solution Summary, Concept of Operations, Technical Appendix, Design Layout and 14-Sol Meal Plan.">
+<meta property="og:image" content="img/conops.webp">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23C4472B'/%3E%3Ccircle cx='11' cy='12' r='3' fill='%239E3322'/%3E%3Ccircle cx='20' cy='20' r='2' fill='%239E3322'/%3E%3C/svg%3E">
+<style>
+/* Self-hosted fonts (SIL Open Font License) */
+@font-face{font-family:"IM Fell English SC";src:url(fonts/im-fell-english-sc-latin-400-normal.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"IM Fell English";src:url(fonts/im-fell-english-latin-400-normal.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"IM Fell English";src:url(fonts/im-fell-english-latin-400-italic.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"Archivo Black";src:url(fonts/archivo-black-latin-400-normal.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"DM Sans";src:url(fonts/dm-sans-latin-400-normal.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"DM Sans";src:url(fonts/dm-sans-latin-400-italic.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"DM Sans";src:url(fonts/dm-sans-latin-500-normal.woff2) format("woff2");font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:"DM Sans";src:url(fonts/dm-sans-latin-700-normal.woff2) format("woff2");font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:"DM Mono";src:url(fonts/dm-mono-latin-400-normal.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"DM Mono";src:url(fonts/dm-mono-latin-500-normal.woff2) format("woff2");font-weight:500;font-style:normal;font-display:swap}
+:root{
+  /* Base palette */
+  --plum:#4A1F45; --mauve:#A16C8E; --blush:#E9C6CF; --charcoal:#2E2A2E; --ivory:#FAF7F4;
+  /* ANI palette */
+  --space:#0E1322; --space-2:#161D33; --brick:#B52318; --rust:#A85D3C; --gold:#BE8A3E;
+  --cream:#F4ECD8; --paper:#FFFDF8; --ink:#3B2E20; --sage:#4E6E4C;
+  --florere:#4E7A4E; --crescere:#C08A2E; --tenere:#7A2E10; --servare:#4A1008;
+  --shadow:0 1px 2px rgba(46,42,46,.08), 0 8px 24px -10px rgba(74,31,69,.28);
+  --radius:14px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--ivory);color:var(--charcoal);font:400 16px/1.6 "DM Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--mauve);outline-offset:3px;border-radius:6px}
+.wrap{width:min(1160px,100% - 40px);margin-inline:auto}
+.mono{font-family:"DM Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;font-size:.74rem}
+
+/* ---------- Top bar ---------- */
+.topbar{position:sticky;top:0;z-index:20;background:#FAF7F4;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid rgba(161,108,142,.25)}
+.topbar .wrap{display:flex;align-items:center;justify-content:space-between;gap:20px;height:68px}
+.brand{font-family:"IM Fell English SC",serif;font-size:1.6rem;color:var(--plum);text-decoration:none;letter-spacing:.04em;line-height:1}
+.nav{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.nav a{text-decoration:none;color:var(--plum);font-size:.9rem;font-weight:500;padding:8px 12px;border-radius:999px}
+.nav a:hover{background:var(--blush)}
+@media (max-width:760px){.nav{display:none}}
+
+/* ---------- Hero ---------- */
+.hero{position:relative;overflow:hidden;background:radial-gradient(120% 90% at 80% 40%,var(--space-2),var(--space) 60%);color:var(--cream)}
+.hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:40px;padding:72px 0 84px;position:relative;z-index:1}
+.hero .kicker{color:var(--gold);margin:0 0 18px}
+.award{display:inline-flex;align-items:center;gap:12px;margin:0 0 26px;padding:9px 18px 9px 10px;border:1.5px solid var(--gold);border-radius:999px;background:linear-gradient(90deg,rgba(190,138,62,.22),rgba(190,138,62,.06));color:var(--cream)}
+.award .seal{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--gold);color:var(--space);flex:none}
+.award .seal svg{width:18px;height:18px}
+.award b{display:block;font-family:"IM Fell English SC",serif;font-weight:400;font-size:1.2rem;letter-spacing:.04em;color:#fff;line-height:1.1}
+.award span{display:block;font:500 .7rem "DM Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+.hero .logo{width:200px;margin:0 0 22px}
+.hero h1{font-family:"Archivo Black",sans-serif;font-weight:400;font-size:clamp(2.2rem,4.4vw,3.35rem);line-height:1.02;margin:0;color:#fff;letter-spacing:-.01em}
+.hero h1 em{font-style:normal;color:#E2563F}
+.hero .tag{font-family:"IM Fell English",serif;font-style:italic;font-size:1.35rem;color:var(--blush);margin:16px 0 0}
+.hero .lede{max-width:540px;color:rgba(244,236,216,.82);margin:22px 0 30px}
+.hero .ctas{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:9px;font:500 .95rem "DM Sans",sans-serif;text-decoration:none;padding:12px 20px;border-radius:999px;border:1.5px solid transparent;transition:transform .15s ease,background .15s ease}
+.btn:hover{transform:translateY(-1px)}
+.btn svg{width:17px;height:17px;flex:none}
+.btn-primary{background:var(--blush);color:var(--plum)}
+.btn-primary:hover{background:#f3d6dd}
+.btn-ghost{border-color:rgba(233,198,207,.5);color:var(--cream)}
+.btn-ghost:hover{background:rgba(233,198,207,.12)}
+.mars{width:100%;max-width:460px;justify-self:center;filter:drop-shadow(0 30px 60px rgba(0,0,0,.45))}
+.mars .spin{animation:spin 48s linear infinite}
+@keyframes spin{from{transform:translateX(-400px)}to{transform:translateX(0)}}
+.starfield{position:absolute;inset:0;pointer-events:none}
+@media (max-width:860px){.hero .wrap{grid-template-columns:1fr;padding:48px 0 88px}.mars{max-width:300px;order:-1}}
+
+/* ---------- Section heads ---------- */
+section.block{padding:76px 0 8px}
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:30px}
+.sec-head .num{color:var(--mauve);margin:0 0 6px}
+.sec-head h2{font-family:"IM Fell English SC",serif;font-weight:400;font-size:clamp(1.9rem,3.6vw,2.6rem);line-height:1.05;margin:0;color:var(--plum)}
+.sec-head p{margin:10px 0 0;max-width:620px;color:#5b5059}
+.flourish{display:flex;align-items:center;gap:10px;color:var(--gold)}
+.flourish::before,.flourish::after{content:"";height:1px;width:64px;background:currentColor;opacity:.6}
+
+/* ---------- Reviewer note ---------- */
+.note{position:relative;background:var(--paper);border-radius:4px;box-shadow:var(--shadow);padding:34px 36px 30px;margin-top:-44px;z-index:2;
+  background-image:radial-gradient(rgba(161,108,142,.18) 1px,transparent 1.2px);background-size:22px 22px}
+.note::before{content:"";position:absolute;left:46px;top:0;bottom:0;width:1px;background:rgba(181,35,24,.22)}
+.tape{position:absolute;width:118px;height:30px;background:repeating-linear-gradient(45deg,rgba(233,198,207,.85) 0 8px,rgba(244,214,222,.85) 8px 16px);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.tape.gold{background:repeating-linear-gradient(-45deg,rgba(190,138,62,.55) 0 8px,rgba(214,170,98,.55) 8px 16px)}
+.note .tape{top:-13px;left:50%;transform:translateX(-50%) rotate(-2deg)}
+.note-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:36px;padding-left:28px}
+.note h2{font-family:"IM Fell English SC",serif;font-weight:400;color:var(--plum);font-size:1.7rem;margin:0 0 10px;line-height:1.1}
+.note p{margin:0 0 12px;color:#4f454d}
+.order{list-style:none;margin:0;padding:0;counter-reset:o}
+.order li{counter-increment:o;display:grid;grid-template-columns:34px 1fr;gap:10px;padding:5px 0;line-height:1.45}
+.order li::before{content:counter(o);font-family:"IM Fell English SC",serif;font-size:1.3rem;color:var(--brick);line-height:1}
+.order a{color:var(--plum);font-weight:700;text-decoration-color:var(--blush);text-underline-offset:3px;text-decoration-thickness:2px}
+.order span{color:#6b6069;font-size:.93rem}
+@media (max-width:860px){.note-grid{grid-template-columns:1fr;gap:18px;padding-left:18px}.note{padding:30px 22px 24px}.note::before{left:26px}}
+
+/* ---------- Video ---------- */
+.video-card{display:grid;grid-template-columns:1.5fr 1fr;gap:0;background:var(--space);color:var(--cream);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
+.video-frame{position:relative;aspect-ratio:16/9;background:#000}
+.video-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.video-copy{padding:30px 30px 28px;display:flex;flex-direction:column;gap:12px}
+.video-copy .mono{color:var(--gold)}
+.video-copy h3{font-family:"IM Fell English SC",serif;font-weight:400;font-size:1.8rem;line-height:1.1;margin:0;color:#fff}
+.video-copy p{margin:0;color:rgba(244,236,216,.8)}
+.video-copy .btn{align-self:flex-start;margin-top:auto}
+@media (max-width:860px){.video-card{grid-template-columns:1fr}}
+
+/* ---------- Deliverable cards ---------- */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:30px;margin-top:34px}
+.card{position:relative;background:var(--paper);border-radius:var(--radius);box-shadow:var(--shadow);padding:26px 24px 22px;display:flex;flex-direction:column;border-top:5px solid var(--accent,var(--brick))}
+.card .thumb{position:relative;display:block;margin:6px 6px 22px;transform:rotate(var(--tilt,-1.4deg));transition:transform .25s ease}
+.card .thumb img{width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;object-position:top center;border:8px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.12),0 12px 24px -14px rgba(0,0,0,.4);background:#fff}
+.card .thumb .tape{top:-12px;left:18px;transform:rotate(-8deg);width:92px;height:26px}
+.card:hover .thumb{transform:rotate(0deg) translateY(-2px)}
+.card .label{color:var(--accent,var(--brick));margin:0 0 4px}
+.card h3{font-family:"IM Fell English SC",serif;font-weight:400;font-size:1.55rem;line-height:1.1;color:var(--plum);margin:0 0 8px}
+.card p.desc{margin:0 0 12px;color:#51474f;font-size:.96rem}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px;padding:0;list-style:none}
+.chips li{font:500 .72rem "DM Mono",monospace;letter-spacing:.06em;text-transform:uppercase;background:var(--ivory);border:1px solid rgba(161,108,142,.28);color:var(--plum);padding:3px 9px;border-radius:999px}
+details.inside{margin:0 0 16px;border-top:1px dashed rgba(161,108,142,.4);padding-top:10px}
+details.inside summary{cursor:pointer;font-weight:700;color:var(--plum);font-size:.9rem;list-style:none;display:flex;align-items:center;gap:8px}
+details.inside summary::-webkit-details-marker{display:none}
+details.inside summary::before{content:"+";font-family:"DM Mono",monospace;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--blush);color:var(--plum);font-size:.85rem}
+details.inside[open] summary::before{content:"–"}
+details.inside ol,details.inside ul{margin:10px 0 0;padding-left:20px;font-size:.88rem;color:#51474f}
+details.inside li{margin:2px 0}
+details.inside a{color:var(--plum);text-underline-offset:2px;text-decoration-color:var(--blush)}
+.card .actions{display:flex;gap:10px;margin-top:auto;flex-wrap:wrap}
+.btn-solid{background:var(--plum);color:var(--ivory)}
+.btn-solid:hover{background:#5d2957}
+.btn-line{border-color:rgba(74,31,69,.35);color:var(--plum)}
+.btn-line:hover{background:var(--blush)}
+.zip-bar{margin-top:30px;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;background:var(--blush);border-radius:var(--radius);padding:18px 24px}
+.zip-bar p{margin:0;color:var(--plum)}
+.zip-bar strong{font-family:"IM Fell English SC",serif;font-weight:400;font-size:1.3rem;display:block}
+
+/* ---------- Footer ---------- */
+footer{margin-top:86px;background:var(--plum);color:var(--ivory)}
+footer .wrap{padding:40px 0 36px;max-width:820px;margin-inline:auto;text-align:center}
+footer p{margin:0 0 10px;color:rgba(250,247,244,.82);font-size:.9rem}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}.mars .spin{animation:none}}
+@media print{.topbar,.hero .ctas,.video-frame,.actions,.zip-bar{display:none}.hero{background:#fff;color:#000}}
+</style>
+</head>
+<body>
+
+<!-- Star mark -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="star4" viewBox="-10 -10 20 20"><path d="M0-10C1-3 3-1 10 0 3 1 1 3 0 10-1 3-3 1-10 0-3-1-1-3 0-10Z" fill="currentColor"/></symbol>
+  </defs>
+</svg>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="#top">Project ANI</a>
+    <nav class="nav" aria-label="On this page">
+      <a href="#video">Video</a>
+      <a href="#deliverables">Deliverables</a>
+          </nav>
+  </div>
+</header>
+
+<main id="top">
+  <!-- ======= Hero ======= -->
+  <section class="hero" aria-labelledby="hero-title">
+    <svg class="starfield" viewBox="0 0 1200 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <g fill="#F4ECD8" opacity=".55">
+        <circle cx="60" cy="80" r="1.4"/><circle cx="180" cy="40" r="1"/><circle cx="320" cy="110" r="1.2"/><circle cx="470" cy="30" r="1"/><circle cx="610" cy="70" r="1.5"/><circle cx="560" cy="470" r="1"/><circle cx="720" cy="520" r="1.3"/><circle cx="90" cy="500" r="1.1"/><circle cx="260" cy="440" r="1"/><circle cx="1150" cy="60" r="1.3"/><circle cx="1110" cy="500" r="1"/><circle cx="980" cy="30" r="1"/><circle cx="420" cy="520" r="1.2"/><circle cx="30" cy="290" r="1"/><circle cx="660" cy="250" r="1"/><circle cx="1180" cy="300" r="1.2"/>
+      </g>
+      <g color="#BE8A3E"><use href="#star4" x="520" y="140" width="16" height="16"/><use href="#star4" x="40" y="380" width="11" height="11"/><use href="#star4" x="1120" y="160" width="13" height="13"/><use href="#star4" x="690" y="410" width="10" height="10"/></g>
+    </svg>
+    <div class="wrap">
+      <div>
+        <p class="kicker mono">Mars to Table &nbsp;·&nbsp; Submission deliverables</p>
+        <div class="award">
+          <span class="seal" aria-hidden="true"><svg><use href="#star4"/></svg></span>
+          <div><b>First Place Winner</b><span>NASA Deep Space Food Challenge · Mars to Table</span></div>
+        </div>
+        <img class="logo" src="img/ani-logo.webp" width="365" height="157" alt="ANI — Adaptive Nourishment Infrastructure">
+        <h1 id="hero-title">The Table That <em>Never Goes Empty</em></h1>
+        <p class="tag">Because a meal is more than just calories.</p>
+        <p class="lede">Project ANI (Adaptive Nourishment Infrastructure) is a modular food system for a 15-person crew on a 500-sol Mars surface mission, built for NASA's Deep Space Food Challenge: Mars to Table.</p>
+        <div class="ctas">
+          <a class="btn btn-primary" href="#video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>Start with the video</a>
+          <a class="btn btn-ghost" href="files/ANI_Mars_to_Table_Deliverables.zip" download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Download all files</a>
+        </div>
+      </div>
+      <!-- Geometric Mars -->
+      <svg class="mars" viewBox="0 0 400 400" role="img" aria-label="Illustration of Mars, slowly rotating">
+        <defs>
+          <clipPath id="planet"><circle cx="200" cy="200" r="150"/></clipPath>
+          <radialGradient id="lit" cx="36%" cy="32%" r="75%">
+            <stop offset="0" stop-color="#F08A62" stop-opacity=".28"/>
+            <stop offset=".5" stop-color="#C4472B" stop-opacity="0"/>
+            <stop offset="1" stop-color="#4A140C" stop-opacity=".45"/>
+          </radialGradient>
+        </defs>
+        <ellipse cx="200" cy="200" rx="196" ry="52" transform="rotate(-16 200 200)" fill="none" stroke="#A16C8E" stroke-width="1.5" stroke-dasharray="2 7" opacity=".7"/>
+        <circle cx="200" cy="200" r="168" fill="#E2563F" opacity=".08"/>
+        <g clip-path="url(#planet)">
+          <rect width="400" height="400" fill="#C4472B"/>
+          <g class="spin">
+            <g id="surf">
+              <!-- dark regions -->
+              <path d="M60 140 L96 126 L128 134 L150 122 L176 132 L170 150 L140 158 L118 176 L90 172 L68 160Z" fill="#A8361F"/>
+              <path d="M196 196 L228 184 L262 192 L284 208 L276 226 L250 230 L236 246 L210 240 L198 222Z" fill="#A8361F"/>
+              <path d="M104 236 L132 228 L150 240 L146 260 L122 266 L104 256Z" fill="#A8361F"/>
+              <path d="M300 112 L330 106 L352 118 L346 140 L322 146 L304 134Z" fill="#B23D23"/>
+              <path d="M314 250 L344 244 L366 258 L356 280 L330 284 L316 270Z" fill="#A8361F"/>
+              <path d="M160 300 L188 292 L214 304 L206 322 L178 326 L162 316Z" fill="#B23D23"/>
+              <path d="M30 210 L52 202 L70 214 L62 232 L40 234Z" fill="#B23D23"/>
+              <!-- lighter dust -->
+              <path d="M200 100 L236 94 L258 106 L240 120 L210 118Z" fill="#E06A43" opacity=".8"/>
+              <path d="M60 280 L90 276 L100 290 L78 298Z" fill="#E06A43" opacity=".7"/>
+              <path d="M270 160 L300 158 L310 170 L284 176Z" fill="#E06A43" opacity=".7"/>
+              <!-- craters -->
+              <circle cx="132" cy="96" r="12" fill="#9E3322"/><circle cx="129" cy="93" r="7.5" fill="#B9452A"/>
+              <circle cx="180" cy="270" r="11" fill="#9E3322"/><circle cx="177" cy="267" r="7" fill="#B9452A"/>
+              <circle cx="290" cy="300" r="8" fill="#9E3322"/><circle cx="288" cy="298" r="5" fill="#B9452A"/>
+              <circle cx="250" cy="134" r="6" fill="#9E3322"/>
+              <circle cx="80" cy="196" r="5" fill="#9E3322"/>
+              <circle cx="226" cy="340" r="5" fill="#9E3322"/>
+              <circle cx="190" cy="160" r="4" fill="#9E3322"/>
+              <circle cx="340" cy="190" r="5" fill="#9E3322"/>
+              <circle cx="120" cy="200" r="3.5" fill="#9E3322"/>
+              <circle cx="262" cy="262" r="3.5" fill="#9E3322"/>
+              <circle cx="40" cy="120" r="4" fill="#9E3322"/>
+              <circle cx="370" cy="220" r="3" fill="#9E3322"/>
+              <circle cx="146" cy="330" r="3" fill="#9E3322"/>
+            </g>
+            <use href="#surf" x="400"/>
+          </g>
+          <!-- polar caps stay put -->
+          <ellipse cx="200" cy="52" rx="86" ry="16" fill="#F4E3D2"/>
+          <ellipse cx="200" cy="66" rx="58" ry="8" fill="#F4E3D2" opacity=".5"/>
+          <ellipse cx="200" cy="352" rx="70" ry="12" fill="#E8C9B6" opacity=".8"/>
+          <!-- sphere shading + night side -->
+          <rect width="400" height="400" fill="url(#lit)"/>
+          <path d="M200 50 A150 150 0 0 1 200 350 A110 150 0 0 0 200 50Z" fill="#0E1322" opacity=".32"/>
+        </g>
+        <circle cx="200" cy="200" r="150" fill="none" stroke="#F4ECD8" stroke-opacity=".18" stroke-width="2"/>
+        <g color="#BE8A3E"><use href="#star4" x="318" y="62" width="22" height="22"/><use href="#star4" x="58" y="300" width="14" height="14"/></g>
+        <circle cx="366" cy="146" r="6" fill="#F4ECD8"/>
+      </svg>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <!-- ======= Reviewer note ======= -->
+    <aside class="note" aria-labelledby="note-title">
+      <span class="tape" aria-hidden="true"></span>
+      <div class="note-grid">
+        <div>
+          <h2 id="note-title">A note for reviewers</h2>
+          <p>Thank you for taking the time. Everything opens in your browser, and each file can also be downloaded on its own or all together as one .zip.</p>
+          <p>Inside each document card, the contents list jumps straight to the section you want.</p>
+        </div>
+        <ol class="order">
+          <li><div><a href="#video">Walkthrough video</a><br><span>The full story, start to finish.</span></div></li>
+          <li><div><a href="#d-summary">Solution Summary</a><br><span>What ANI is and why it matters, in five pages plus references.</span></div></li>
+          <li><div><a href="#d-conops">Concept of Operations</a><br><span>How the system runs across all four mission points: 40 slides.</span></div></li>
+          <li><div><a href="#d-blueprint">Design Layout</a><br><span>Where everything sits in the habitat: 15 rooms, 8 detail sheets.</span></div></li>
+          <li><div><a href="#d-meal">14-Sol Meal Plan</a><br><span>What the crew eats, with nutrition and sourcing.</span></div></li>
+          <li><div><a href="#d-appendix">Technical Appendix</a><br><span>The numbers behind every claim, for reference.</span></div></li>
+        </ol>
+      </div>
+    </aside>
+
+    <!-- ======= Video ======= -->
+    <section class="block" id="video" aria-labelledby="video-title">
+      <div class="sec-head">
+        <div>
+          <p class="num mono">Deliverable 01</p>
+          <h2 id="video-title">Submission Walkthrough Video</h2>
+        </div>
+        <span class="flourish" aria-hidden="true"><svg width="16" height="16"><use href="#star4"/></svg></span>
+      </div>
+      <div class="video-card">
+        <div class="video-frame">
+          <iframe src="https://www.youtube-nocookie.com/embed/SV5bD1np9Cg?rel=0" title="Project ANI — Mars to Table submission walkthrough video" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+        </div>
+        <div class="video-copy">
+          <p class="mono">Video · YouTube</p>
+          <h3>A reporter's first visit to ANI</h3>
+          <p>The Concept of Operations and Design Layout, walked through on the habitat floor and tied back to the 14-Sol Meal Plan, ending at the shared dinner table.</p>
+          <a class="btn btn-ghost" href="https://youtu.be/SV5bD1np9Cg" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Open on YouTube</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======= Documents ======= -->
+    <section class="block" id="deliverables" aria-labelledby="docs-title">
+      <div class="sec-head">
+        <div>
+          <p class="num mono">Deliverables 02 – 06</p>
+          <h2 id="docs-title">The Documents</h2>
+          <p>Each one opens in a new tab. Use <em>Download</em> to keep a copy.</p>
+        </div>
+      </div>
+
+      <div class="grid">
+        <!-- Solution Summary -->
+        <article class="card" id="d-summary" style="--accent:var(--rust);--tilt:-1.6deg">
+          <a class="thumb" href="files/ANI_Solution_Summary.pdf" target="_blank" rel="noopener" aria-label="Open the Solution Summary"><span class="tape" aria-hidden="true"></span><img src="img/summary.webp" width="480" height="621" alt="First page of the ANI Solution Summary" loading="lazy"></a>
+          <p class="label mono">Deliverable 02</p>
+          <h3>Solution Summary</h3>
+          <p class="desc">The abstract, the proposed technology, what makes ANI novel, sustainable and innovative, its path to Earth-independence and its use on Earth.</p>
+          <ul class="chips"><li>PDF</li><li>5 pp + references</li><li>1.5 MB</li></ul>
+          <details class="inside"><summary>What's inside</summary>
+            <ol>
+              <li><a href="files/ANI_Solution_Summary.pdf#page=1" target="_blank" rel="noopener">Abstract &amp; adaptive modes</a> · p. 1</li>
+              <li><a href="files/ANI_Solution_Summary.pdf#page=2" target="_blank" rel="noopener">Proposed solution &amp; Resource Health Index</a> · p. 2</li>
+              <li><a href="files/ANI_Solution_Summary.pdf#page=3" target="_blank" rel="noopener">Description of the technology</a> · p. 3</li>
+              <li><a href="files/ANI_Solution_Summary.pdf#page=4" target="_blank" rel="noopener">Novelty, Earth-independence, Earth application</a> · p. 4</li>
+              <li><a href="files/ANI_Solution_Summary.pdf#page=5" target="_blank" rel="noopener">Team profile, IP &amp; AI disclosure</a> · p. 5</li>
+              <li><a href="files/ANI_Solution_Summary.pdf#page=6" target="_blank" rel="noopener">References</a> · p. 6</li>
+            </ol>
+          </details>
+          <div class="actions">
+            <a class="btn btn-solid" href="files/ANI_Solution_Summary.pdf" target="_blank" rel="noopener">Open</a>
+            <a class="btn btn-line" href="files/ANI_Solution_Summary.pdf" download>Download</a>
+          </div>
+        </article>
+
+        <!-- ConOps -->
+        <article class="card" id="d-conops" style="--accent:var(--brick);--tilt:1.2deg">
+          <a class="thumb" href="files/ANI_Concept_of_Operations.pdf" target="_blank" rel="noopener" aria-label="Open the Concept of Operations"><span class="tape gold" aria-hidden="true"></span><img src="img/conops.webp" width="720" height="406" alt="Title slide of the ANI Concept of Operations deck" loading="lazy"></a>
+          <p class="label mono">Deliverable 03</p>
+          <h3>Concept of Operations</h3>
+          <p class="desc">How ANI works across startup, nominal operations, contingency maintenance and shutdown, organised by the challenge's eleven required sections.</p>
+          <ul class="chips"><li>PDF slide deck</li><li>40 slides</li><li>11 MB</li></ul>
+          <details class="inside"><summary>Sections</summary>
+            <ol>
+              <li><a href="files/ANI_Concept_of_Operations.pdf#page=3" target="_blank" rel="noopener">Mission Framing</a> · sl. 3</li>
+              <li><a href="files/ANI_Concept_of_Operations.pdf#page=6" target="_blank" rel="noopener">Operational Protocols</a> · sl. 6</li>
+              <li><a href="files/ANI_Concept_of_Operations.pdf#page=12" target="_blank" rel="noopener">Production Methodology</a> · sl. 12</li>
+              <li><a href="files/ANI_Concept_of_Operations.pdf#page=17" target="_blank" rel="noopener">Input Requirements</a> · sl. 17</li>
+              <li><a href="files/ANI_Concept_of_Operations.pdf#page=21" target="_blank" rel="noopener">Safety, Reliability &amp; Resilience</a> · sl. 21</li>
+              <li><a href="files/ANI_Concept_of_Operations.pdf#page=25" target="_blank" rel="noopener">Human Factors &amp; Usability</a> · sl. 25</li>
+              <li><a href="files/ANI_Concept_of_Operations.pdf#page=28" target="_blank" rel="noopener">Monitoring &amp; Control</a> · sl. 28</li>
+              <li><a href="files/ANI_Concept_of_Operations.pdf#page=33" target="_blank" rel="noopener">Resource Management</a> · sl. 33</li>
+              <li><a href="files/ANI_Concept_of_Operations.pdf#page=35" target="_blank" rel="noopener">Scalability &amp; Evolvability</a> · sl. 35</li>
+              <li><a href="files/ANI_Concept_of_Operations.pdf#page=37" target="_blank" rel="noopener">Meal Plan &amp; Nutrition</a> · sl. 37</li>
+              <li><a href="files/ANI_Concept_of_Operations.pdf#page=40" target="_blank" rel="noopener">Earth Application</a> · sl. 40</li>
+            </ol>
+          </details>
+          <div class="actions">
+            <a class="btn btn-solid" href="files/ANI_Concept_of_Operations.pdf" target="_blank" rel="noopener">Open</a>
+            <a class="btn btn-line" href="files/ANI_Concept_of_Operations.pdf" download>Download</a>
+          </div>
+        </article>
+
+        <!-- Appendix -->
+        <article class="card" id="d-appendix" style="--accent:var(--gold);--tilt:-.8deg">
+          <a class="thumb" href="files/ANI_ConOps_Technical_Appendix.pdf" target="_blank" rel="noopener" aria-label="Open the Technical Appendix"><span class="tape" aria-hidden="true"></span><img src="img/appendix.webp" width="480" height="621" alt="Cover of the ANI Technical Appendix" loading="lazy"></a>
+          <p class="label mono">Deliverable 04</p>
+          <h3>ConOps Technical Appendix</h3>
+          <p class="desc">The reference behind the slide deck: food-energy and resource budgets, failure modes, technology maturity and STD-3001 traceability. Each ConOps slide names the appendix section that supports it.</p>
+          <ul class="chips"><li>PDF</li><li>116 pp</li><li>1.8 MB</li></ul>
+          <details class="inside"><summary>Chapters</summary>
+            <ol start="0">
+              <li><a href="files/ANI_ConOps_Technical_Appendix.pdf#page=5" target="_blank" rel="noopener">A00 Appendix guide &amp; traceability</a> · p. 4</li>
+              <li><a href="files/ANI_ConOps_Technical_Appendix.pdf#page=12" target="_blank" rel="noopener">A01 Crew nutrition &amp; food-energy</a> · p. 11</li>
+              <li><a href="files/ANI_ConOps_Technical_Appendix.pdf#page=20" target="_blank" rel="noopener">A02 In-situ production &amp; output balance</a> · p. 19</li>
+              <li><a href="files/ANI_ConOps_Technical_Appendix.pdf#page=35" target="_blank" rel="noopener">A03 Processing, storage &amp; meal delivery</a> · p. 34</li>
+              <li><a href="files/ANI_ConOps_Technical_Appendix.pdf#page=56" target="_blank" rel="noopener">A04 Meal operations, variety &amp; habitability</a> · p. 55</li>
+              <li><a href="files/ANI_ConOps_Technical_Appendix.pdf#page=67" target="_blank" rel="noopener">A05 Resource &amp; feasibility budgets</a> · p. 66</li>
+              <li><a href="files/ANI_ConOps_Technical_Appendix.pdf#page=79" target="_blank" rel="noopener">A06 Resilience modes &amp; endurance</a> · p. 78</li>
+              <li><a href="files/ANI_ConOps_Technical_Appendix.pdf#page=87" target="_blank" rel="noopener">A07 Food safety &amp; fault containment</a> · p. 86</li>
+              <li><a href="files/ANI_ConOps_Technical_Appendix.pdf#page=96" target="_blank" rel="noopener">A08 Technology maturity &amp; fallbacks</a> · p. 95</li>
+              <li><a href="files/ANI_ConOps_Technical_Appendix.pdf#page=104" target="_blank" rel="noopener">A09 Earth applications</a> · p. 103</li>
+            </ol>
+          </details>
+          <div class="actions">
+            <a class="btn btn-solid" href="files/ANI_ConOps_Technical_Appendix.pdf" target="_blank" rel="noopener">Open</a>
+            <a class="btn btn-line" href="files/ANI_ConOps_Technical_Appendix.pdf" download>Download</a>
+          </div>
+        </article>
+
+        <!-- Blueprint -->
+        <article class="card" id="d-blueprint" style="--accent:var(--mauve);--tilt:1.5deg">
+          <a class="thumb" href="files/ANI_Design_Layout_Blueprint.pdf" target="_blank" rel="noopener" aria-label="Open the Design Layout"><span class="tape gold" aria-hidden="true"></span><img src="img/blueprint.webp" width="720" height="406" alt="Cover of Beneath The Table, the ANI technical design layout" loading="lazy"></a>
+          <p class="label mono">Deliverable 05</p>
+          <h3>Design Layout · <i style="font-family:'IM Fell English',serif">Beneath The Table</i></h3>
+          <p class="desc">The full habitat layout of rooms 101–115, then eight blueprint detail sheets with plan, section and keyed features.</p>
+          <ul class="chips"><li>PDF drawing set</li><li>13 sheets</li><li>7.2 MB</li></ul>
+          <details class="inside"><summary>Sheet index</summary>
+            <ul>
+              <li><a href="files/ANI_Design_Layout_Blueprint.pdf#page=3" target="_blank" rel="noopener">Technical design layout · rooms 101–115</a></li>
+              <li><a href="files/ANI_Design_Layout_Blueprint.pdf#page=5" target="_blank" rel="noopener">BP-01 Living Crop Crescent + Shared Meal Core</a></li>
+              <li><a href="files/ANI_Design_Layout_Blueprint.pdf#page=6" target="_blank" rel="noopener">BP-02 Galley</a></li>
+              <li><a href="files/ANI_Design_Layout_Blueprint.pdf#page=7" target="_blank" rel="noopener">BP-03 Vacuum Chill-and-Seal Module</a></li>
+              <li><a href="files/ANI_Design_Layout_Blueprint.pdf#page=8" target="_blank" rel="noopener">BP-04 RFID Pantry Wall + Cube Washer</a></li>
+              <li><a href="files/ANI_Design_Layout_Blueprint.pdf#page=9" target="_blank" rel="noopener">BP-05 Ohmic Lunchbox Recharger Docks</a></li>
+              <li><a href="files/ANI_Design_Layout_Blueprint.pdf#page=10" target="_blank" rel="noopener">BP-06 Sanitation + Waste Sorting</a></li>
+              <li><a href="files/ANI_Design_Layout_Blueprint.pdf#page=11" target="_blank" rel="noopener">BP-07 The Fermentary</a></li>
+              <li><a href="files/ANI_Design_Layout_Blueprint.pdf#page=12" target="_blank" rel="noopener">BP-08 Sealed Bioreactor Bay</a></li>
+            </ul>
+          </details>
+          <div class="actions">
+            <a class="btn btn-solid" href="files/ANI_Design_Layout_Blueprint.pdf" target="_blank" rel="noopener">Open</a>
+            <a class="btn btn-line" href="files/ANI_Design_Layout_Blueprint.pdf" download>Download</a>
+          </div>
+        </article>
+
+        <!-- Meal plan -->
+        <article class="card" id="d-meal" style="--accent:var(--sage);--tilt:-1.2deg">
+          <a class="thumb" href="files/ANI_14-Sol_Meal_Plan.xlsx" download aria-label="Download the 14-Sol Meal Plan workbook"><span class="tape" aria-hidden="true"></span><img src="img/mealplan.webp" width="480" height="619" alt="Sol 01 of the ANI 14-Sol Meal Plan" loading="lazy"></a>
+          <p class="label mono">Deliverable 06</p>
+          <h3>14-Sol Meal Plan</h3>
+          <p class="desc">Every breakfast, lunch, dinner and supplement across 14 sols on the official template, with serving sizes, nutrition and the source of each ingredient.</p>
+          <ul class="chips"><li>Excel workbook</li><li>3 sheets</li><li>56 KB</li></ul>
+          <details class="inside"><summary>Sheets</summary>
+            <ul>
+              <li><b>14-Sol Meal Plan</b>: meals by sol, with cube and dinner breakdowns</li>
+              <li><b>Supplemental Foods</b>: snacks and contingency items</li>
+              <li><b>Nutritional Summary</b>: totals against NASA STD-3001 targets</li>
+            </ul>
+          </details>
+          <div class="actions">
+            <a class="btn btn-solid" href="files/ANI_14-Sol_Meal_Plan.xlsx" download>Download .xlsx</a>
+          </div>
+        </article>
+      </div>
+
+      <div class="zip-bar">
+        <p><strong>Everything in one file</strong>All five documents in a single .zip (19 MB). The video stays on YouTube.</p>
+        <a class="btn btn-solid" href="files/ANI_Mars_to_Table_Deliverables.zip" download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Download all (.zip)</a>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p class="small"><b style="color:var(--blush)">Intellectual property.</b> The ANI concept and its integrated architecture are the original, independent work of the sole entrant, who owns all intellectual property.</p>
+    <p class="small">This is a personal project page, not an official NASA or challenge website.</p>
+  </div>
+</footer>
+
+</body>
+</html>
