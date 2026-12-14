@@ -139,17 +139,6 @@ details.inside a{color:var(--plum);text-underline-offset:2px;text-decoration-col
 .btn-solid:hover{background:#5d2957}
 .btn-line{border-color:rgba(74,31,69,.35);color:var(--plum)}
 .btn-line:hover{background:var(--blush)}
-.sim-cta{display:grid;grid-template-columns:1.2fr .8fr;gap:0;background:radial-gradient(120% 120% at 85% 10%,#161D33,#0E1322 65%);color:var(--cream);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
-.sim-cta .txt{padding:34px 34px 32px}
-.sim-cta .mono{color:var(--gold)}
-.sim-cta h2{font-family:"Archivo Black",sans-serif;font-weight:400;font-size:clamp(1.7rem,3vw,2.3rem);line-height:1.05;margin:8px 0 12px;color:#fff}
-.sim-cta h2 em{font-style:normal;color:#E2563F}
-.sim-cta p{margin:0 0 20px;color:rgba(244,236,216,.82);max-width:520px}
-.sim-cta ul{list-style:none;padding:0;margin:0 0 24px;display:flex;flex-wrap:wrap;gap:8px}
-.sim-cta li{font:500 .7rem "DM Mono",monospace;letter-spacing:.06em;text-transform:uppercase;border:1px solid rgba(244,236,216,.25);border-radius:999px;padding:4px 10px;color:var(--cream)}
-.sim-cta .viz{position:relative;display:flex;align-items:center;justify-content:center;padding:24px;background:linear-gradient(rgba(244,236,216,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(244,236,216,.05) 1px,transparent 1px);background-size:22px 22px}
-.sim-cta .viz svg{width:100%;max-width:300px}
-@media (max-width:860px){.sim-cta{grid-template-columns:1fr}.sim-cta .viz{order:-1;padding:22px 22px 0}}
 .zip-bar{margin-top:30px;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;background:var(--blush);border-radius:var(--radius);padding:18px 24px}
 .zip-bar p{margin:0;color:var(--plum)}
 .zip-bar strong{font-family:"IM Fell English SC",serif;font-weight:400;font-size:1.3rem;display:block}
@@ -177,7 +166,7 @@ footer p{margin:0 0 10px;color:rgba(250,247,244,.82);font-size:.9rem}
     <nav class="nav" aria-label="On this page">
       <a href="#video">Video</a>
       <a href="#deliverables">Deliverables</a>
-      <a href="sim.html">Simulator</a>
+      <a href="#d-sim">Simulator</a>
           </nav>
   </div>
 </header>
@@ -283,6 +272,7 @@ footer p{margin:0 0 10px;color:rgba(250,247,244,.82);font-size:.9rem}
           <li><div><a href="#d-blueprint">Design Layout</a><br><span>Where everything sits in the habitat: 15 rooms, 8 detail sheets.</span></div></li>
           <li><div><a href="#d-meal">14-Sol Meal Plan</a><br><span>What the crew eats, with nutrition and sourcing.</span></div></li>
           <li><div><a href="#d-appendix">Technical Appendix</a><br><span>The numbers behind every claim, for reference.</span></div></li>
+          <li><div><a href="#d-sim">Mission Simulator</a><br><span>Try the system yourself: break things and watch ANI respond.</span></div></li>
         </ol>
       </div>
     </aside>
@@ -313,9 +303,9 @@ footer p{margin:0 0 10px;color:rgba(250,247,244,.82);font-size:.9rem}
     <section class="block" id="deliverables" aria-labelledby="docs-title">
       <div class="sec-head">
         <div>
-          <p class="num mono">Deliverables 02 – 06</p>
-          <h2 id="docs-title">The Documents</h2>
-          <p>Each one opens in a new tab. Use <em>Download</em> to keep a copy.</p>
+          <p class="num mono">Deliverables 02 – 07</p>
+          <h2 id="docs-title">The Deliverables</h2>
+          <p>Each one opens in a new tab. Use <em>Download</em> to keep a copy of the documents.</p>
         </div>
       </div>
 
@@ -442,6 +432,27 @@ footer p{margin:0 0 10px;color:rgba(250,247,244,.82);font-size:.9rem}
             <a class="btn btn-solid" href="files/ANI_14-Sol_Meal_Plan.xlsx" download>Download .xlsx</a>
           </div>
         </article>
+        <!-- Simulator -->
+        <article class="card" id="d-sim" style="--accent:var(--plum);--tilt:1.1deg">
+          <a class="thumb" href="sim.html" target="_blank" rel="noopener" aria-label="Open the ANI Mission Simulator"><span class="tape gold" aria-hidden="true"></span><img src="img/simulator.webp" width="720" height="450" alt="The ANI Mission Simulator during a dust storm, showing the decision engine in Tenere mode" loading="lazy"></a>
+          <p class="label mono">Deliverable 07</p>
+          <h3>ANI Mission Simulator</h3>
+          <p class="desc">An interactive 500-sol model built from the Technical Appendix and NASA's BVAD. Inject faults and watch the hard gates, Resource Health Index and operating modes respond.</p>
+          <ul class="chips"><li>Interactive</li><li>Runs in browser</li><li>500 sols</li></ul>
+          <details class="inside"><summary>What it tracks</summary>
+            <ul>
+              <li>Four operating modes, eight hard gates and the live RHI</li>
+              <li>Food energy by source and the mission in-situ share</li>
+              <li>Pantry cubes, Earth provisions and the locked reserve</li>
+              <li>Crop O₂ and CO₂ against crew metabolism</li>
+              <li>Water makeup, power draw and crew hours</li>
+              <li>13 fault types, presets and optional crew validation</li>
+            </ul>
+          </details>
+          <div class="actions">
+            <a class="btn btn-solid" href="sim.html" target="_blank" rel="noopener">Open simulator</a>
+          </div>
+        </article>
       </div>
 
       <div class="zip-bar">
@@ -450,33 +461,6 @@ footer p{margin:0 0 10px;color:rgba(250,247,244,.82);font-size:.9rem}
       </div>
     </section>
 
-    <!-- ======= Simulator ======= -->
-    <section class="block" id="simulator" aria-labelledby="sim-title">
-      <div class="sim-cta">
-        <div class="txt">
-          <p class="mono">Interactive · built on the Technical Appendix and NASA's BVAD</p>
-          <h2 id="sim-title">Run the mission <em>yourself</em></h2>
-          <p>A 500-sol simulator of ANI. Inject dust storms, crop blight and equipment faults, then watch the hard gates, Resource Health Index and four operating modes respond while food, oxygen, water, power and crew time are tracked.</p>
-          <ul><li>4 operating modes</li><li>8 hard gates</li><li>Live RHI</li><li>13 fault types</li><li>Crew validation</li></ul>
-          <a class="btn btn-primary" href="sim.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>Open the simulator</a>
-        </div>
-        <div class="viz" aria-hidden="true">
-          <svg viewBox="0 0 300 200">
-            <g font-family="DM Mono, monospace" font-size="9" fill="#BE8A3E" letter-spacing="1">
-              <text x="0" y="14">RHI</text><text x="0" y="186">SOL 0</text><text x="300" y="186" text-anchor="end">500</text>
-            </g>
-            <polyline fill="none" stroke="#F4ECD8" stroke-width="2.5" stroke-linejoin="round" points="0,32 90,32 96,70 104,92 130,92 140,70 160,52 175,38 300,32"/>
-            <polyline fill="none" stroke="#4E7A4E" stroke-width="2" stroke-linejoin="round" points="0,82 92,82 100,96 108,120 135,124 160,108 200,88 300,82"/>
-            <line x1="0" x2="300" y1="102" y2="102" stroke="#4E7A4E" stroke-dasharray="3 4" opacity=".6"/>
-            <rect x="90" y="24" width="48" height="138" fill="#A85D3C" opacity=".18"/>
-            <g>
-              <rect x="0" y="166" width="92" height="9" fill="#4E7A4E"/><rect x="92" y="166" width="12" height="9" fill="#C08A2E"/>
-              <rect x="104" y="166" width="30" height="9" fill="#7A2E10"/><rect x="134" y="166" width="26" height="9" fill="#C08A2E"/><rect x="160" y="166" width="140" height="9" fill="#4E7A4E"/>
-            </g>
-          </svg>
-        </div>
-      </div>
-    </section>
 
   </div>
 </main>
