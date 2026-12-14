@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ANI Mission Simulator · Project ANI</title>
+<meta name="description" content="Interactive 500-sol simulator of the ANI food system: operating modes, Resource Health Index, hard gates, food, pantry, oxygen, water, power and crew time.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23C4472B'/%3E%3Ccircle cx='11' cy='12' r='3' fill='%239E3322'/%3E%3Ccircle cx='20' cy='20' r='2' fill='%239E3322'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:"IM Fell English SC";src:url(fonts/im-fell-english-sc-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"IM Fell English";src:url(fonts/im-fell-english-latin-400-italic.woff2) format("woff2");font-style:italic;font-display:swap}
+@font-face{font-family:"Archivo Black";src:url(fonts/archivo-black-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"DM Sans";src:url(fonts/dm-sans-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"DM Sans";src:url(fonts/dm-sans-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"DM Sans";src:url(fonts/dm-sans-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"DM Mono";src:url(fonts/dm-mono-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"DM Mono";src:url(fonts/dm-mono-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
+:root{
+  --paper:#F4ECD8; --card:#FBF6EA; --ink:#3B2E20; --ink-2:#6E5D48; --rule:rgba(59,46,32,.18);
+  --brick:#B52318; --rust:#A85D3C; --gold:#BE8A3E; --space:#0E1322; --space-2:#161D33;
+  --blue:#4F7FB8; --teal:#2F7D74; --o2:#3F8F6B;
+  --florere:#4E7A4E; --crescere:#C08A2E; --tenere:#7A2E10; --servare:#4A1008;
+  --plum:#4A1F45; --blush:#E9C6CF; --ivory:#FAF7F4;
+  --r:12px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 15px/1.5 "DM Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased;
+  background-image:linear-gradient(rgba(59,46,32,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(59,46,32,.055) 1px,transparent 1px);background-size:22px 22px}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:6px}
+.mono{font-family:"DM Mono",monospace;letter-spacing:.07em;text-transform:uppercase;font-size:.7rem}
+.wrap{width:min(1320px,100% - 28px);margin-inline:auto}
+
+/* top bar */
+.topbar{background:var(--ivory);border-bottom:1px solid rgba(161,108,142,.25);position:sticky;top:0;z-index:30}
+.topbar .wrap{display:flex;align-items:center;justify-content:space-between;height:60px;gap:12px}
+.brand{font-family:"IM Fell English SC",serif;font-size:1.5rem;color:var(--plum);text-decoration:none;letter-spacing:.04em}
+.back{color:var(--plum);text-decoration:none;font-weight:500;font-size:.9rem;padding:7px 12px;border-radius:999px}
+.back:hover{background:var(--blush)}
+
+/* header */
+.head{background:radial-gradient(120% 120% at 85% 0%,var(--space-2),var(--space) 65%);color:var(--paper)}
+.head .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:18px;padding:30px 0 26px}
+.head h1{font-family:"Archivo Black",sans-serif;font-weight:400;font-size:clamp(1.7rem,3.4vw,2.5rem);line-height:1.05;margin:6px 0 0;color:#fff}
+.head h1 em{font-style:normal;color:#E2563F}
+.head .kick{color:var(--gold)}
+.head p{margin:8px 0 0;max-width:640px;color:rgba(244,236,216,.78);font-size:.95rem}
+.clock{display:flex;gap:10px;align-items:stretch}
+.clockbox{border:1px solid rgba(244,236,216,.25);border-radius:10px;padding:8px 14px;min-width:120px}
+.clockbox .mono{color:var(--gold)}
+.clockbox b{display:block;font-family:"DM Mono",monospace;font-weight:500;font-size:1.6rem;line-height:1.1;color:#fff}
+.modepill{display:flex;flex-direction:column;justify-content:center;border-radius:10px;padding:8px 16px;min-width:150px;background:var(--mc,var(--florere));color:#fff;transition:background .4s}
+.modepill b{font-family:"IM Fell English SC",serif;font-weight:400;font-size:1.5rem;letter-spacing:.05em;line-height:1}
+.modepill span{font-family:"DM Mono",monospace;font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;opacity:.85}
+
+/* controls */
+.controls{position:sticky;top:60px;z-index:20;background:rgba(244,236,216,.96);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-bottom:1px solid var(--rule)}
+.controls .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 0}
+.btn{display:inline-flex;align-items:center;gap:7px;border:1.5px solid var(--ink);background:var(--card);border-radius:999px;padding:7px 15px;cursor:pointer;font-weight:500;font-size:.9rem;line-height:1.2}
+.btn:hover{background:#fff}
+.btn.primary{background:var(--ink);color:var(--paper)}
+.btn.primary:hover{background:#56432d}
+.btn svg{width:14px;height:14px}
+.seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:999px;overflow:hidden}
+.seg button{border:0;background:var(--card);padding:6px 11px;cursor:pointer;font-family:"DM Mono",monospace;font-size:.78rem}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.ctl-label{font-family:"DM Mono",monospace;font-size:.68rem;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-2)}
+.sp{flex:1}
+.presetSel{border:1.5px solid var(--ink);border-radius:999px;background:var(--card);padding:6px 12px;font-size:.88rem;font-weight:500;max-width:100%}
+@media (max-width:1000px){.side{order:2}}
+.rung{min-width:0;overflow:hidden}
+@media (max-width:520px){.rung{padding:7px 5px}.rung b{font-size:.82rem;letter-spacing:0}.rung span{font-size:.52rem;letter-spacing:.02em}.bandlab span:nth-child(2){display:none}.controls{position:static}.ladder{gap:4px}}
+.progress{flex:1 1 220px;height:8px;border-radius:99px;background:rgba(59,46,32,.12);overflow:hidden;min-width:140px}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--rust),var(--brick))}
+
+/* layout */
+.grid{display:grid;grid-template-columns:330px 1fr;gap:18px;padding:18px 0 40px}
+@media (max-width:1000px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:var(--r);box-shadow:0 1px 0 rgba(59,46,32,.04),0 10px 24px -18px rgba(59,46,32,.45);padding:16px 16px 14px;position:relative}
+.card h2{font-family:"IM Fell English SC",serif;font-weight:400;font-size:1.28rem;margin:0 0 2px;line-height:1.15}
+.card .sub{margin:0 0 12px;color:var(--ink-2);font-size:.82rem}
+.card .tag{position:absolute;top:14px;right:14px;color:var(--ink-2)}
+.side{display:flex;flex-direction:column;gap:16px}
+.main{display:flex;flex-direction:column;gap:16px;min-width:0}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media (max-width:1180px){.row3{grid-template-columns:1fr 1fr}}
+@media (max-width:720px){.row2,.row3{grid-template-columns:1fr}}
+
+/* form */
+.field{margin:0 0 11px}
+.field label{display:flex;justify-content:space-between;gap:8px;font-size:.84rem;font-weight:500;margin-bottom:4px}
+.field label output{font-family:"DM Mono",monospace;font-weight:500;color:var(--brick)}
+.field select,.field input[type=number]{width:100%;padding:7px 9px;border:1px solid rgba(59,46,32,.35);border-radius:8px;background:#fff}
+.field input[type=range]{width:100%;accent-color:var(--brick)}
+.field .hint{font-size:.74rem;color:var(--ink-2);margin-top:3px;line-height:1.35}
+.check{display:flex;gap:9px;align-items:flex-start;font-size:.84rem;margin:0 0 10px;cursor:pointer}
+.check input{margin-top:3px;accent-color:var(--brick)}
+.inline{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.evlist{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:240px;overflow:auto}
+.evlist li{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--rule);border-left:4px solid var(--ec,var(--brick));border-radius:7px;padding:6px 8px;font-size:.8rem;line-height:1.3}
+.evlist li b{font-family:"DM Mono",monospace;font-weight:500;font-size:.72rem;color:var(--ink-2);white-space:nowrap}
+.evlist li span{flex:1}
+.evlist li button{border:0;background:none;cursor:pointer;color:var(--ink-2);font-size:1rem;line-height:1;padding:2px 4px}
+.evlist .empty{border-style:dashed;border-left-width:1px;color:var(--ink-2);justify-content:center}
+.evlist li.done{opacity:.55}
+
+/* decision engine */
+.engine{display:grid;grid-template-columns:1.05fr 1fr;gap:18px}
+@media (max-width:860px){.engine{grid-template-columns:1fr}}
+.ladder{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px}
+.rung{border-radius:9px;padding:9px 10px;background:rgba(59,46,32,.06);border:1.5px solid transparent;transition:all .3s}
+.rung b{display:block;font-family:"IM Fell English SC",serif;font-weight:400;font-size:1.08rem;line-height:1.1}
+.rung span{font-family:"DM Mono",monospace;font-size:.62rem;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+.rung.on{background:var(--mc);border-color:var(--mc);color:#fff}
+.rung.on span{color:rgba(255,255,255,.82)}
+.rung.rec:not(.on){border-color:var(--mc);border-style:dashed}
+.rhi-top{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.rhi-num{font-family:"Archivo Black",sans-serif;font-size:3.1rem;line-height:.9;color:var(--ink)}
+.rhi-num small{font-family:"DM Mono",monospace;font-size:.8rem;color:var(--ink-2);margin-left:4px}
+.bandbar{position:relative;height:16px;border-radius:5px;overflow:hidden;display:flex;margin:12px 0 4px}
+.bandbar i{display:block;height:100%}
+.bandmark{position:absolute;top:-5px;width:3px;height:26px;background:var(--ink);border-radius:2px;transform:translateX(-50%);transition:left .3s}
+.bandlab{display:flex;justify-content:space-between;font-family:"DM Mono",monospace;font-size:.62rem;color:var(--ink-2)}
+.comp{display:grid;grid-template-columns:86px 1fr 48px;gap:8px;align-items:center;font-size:.8rem;margin:7px 0}
+.comp .lbl{font-family:"DM Mono",monospace;font-size:.68rem;letter-spacing:.05em;text-transform:uppercase}
+.comp .trk{height:10px;background:rgba(59,46,32,.1);border-radius:99px;overflow:hidden;position:relative}
+.comp .trk i{position:absolute;inset:0 auto 0 0;background:var(--ink);border-radius:99px;transition:width .25s}
+.comp .v{font-family:"DM Mono",monospace;text-align:right;font-size:.78rem}
+.formula{font-family:"DM Mono",monospace;font-size:.7rem;color:var(--ink-2);background:rgba(59,46,32,.06);border-radius:7px;padding:7px 9px;margin-top:10px;line-height:1.5}
+.gates{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.gate{display:flex;align-items:center;gap:8px;font-size:.8rem;padding:7px 9px;border-radius:8px;background:rgba(63,143,107,.09);border:1px solid rgba(63,143,107,.25);line-height:1.25}
+.gate i{width:10px;height:10px;border-radius:50%;background:var(--o2);flex:none;box-shadow:0 0 0 3px rgba(63,143,107,.18)}
+.gate.trip{background:rgba(181,35,24,.1);border-color:rgba(181,35,24,.45);font-weight:700}
+.gate.trip i{background:var(--brick);box-shadow:0 0 0 3px rgba(181,35,24,.22);animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.25}}
+.verdict{margin-top:12px;padding:10px 12px;border-radius:9px;background:var(--space);color:var(--paper);font-size:.84rem;line-height:1.45}
+.verdict b{color:var(--gold);font-family:"DM Mono",monospace;font-weight:500;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;display:block;margin-bottom:2px}
+
+/* approval */
+.approve{display:none;margin-top:12px;border:2px solid var(--gold);border-radius:10px;padding:12px;background:#fff8e8}
+.approve.show{display:block}
+.approve p{margin:0 0 10px;font-size:.88rem}
+.approve .btns{display:flex;gap:8px;flex-wrap:wrap}
+
+/* readouts */
+.big{font-family:"Archivo Black",sans-serif;font-size:1.9rem;line-height:1;color:var(--ink)}
+.big small{font-family:"DM Mono",monospace;font-size:.72rem;color:var(--ink-2);margin-left:3px;letter-spacing:.03em}
+.kv{display:flex;justify-content:space-between;gap:10px;font-size:.82rem;padding:5px 0;border-top:1px dashed var(--rule)}
+.kv:first-of-type{border-top:0}
+.kv span:last-child{font-family:"DM Mono",monospace;font-weight:500;text-align:right}
+.meter{height:12px;border-radius:99px;background:rgba(59,46,32,.1);overflow:hidden;display:flex;margin:10px 0 4px}
+.meter i{display:block;height:100%;transition:width .25s}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:.72rem;color:var(--ink-2);margin:2px 0 8px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:9px;height:9px;border-radius:2px;background:var(--c)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px}
+.pair .mono{color:var(--ink-2);display:block;margin-bottom:3px}
+.warn{color:var(--brick)!important}
+.ok{color:var(--o2)!important}
+.note{font-size:.74rem;color:var(--ink-2);margin:8px 0 0;line-height:1.4}
+.vs{position:relative;height:30px;margin:10px 0 2px}
+.vs .bar{position:absolute;left:0;height:12px;border-radius:99px;transition:width .25s}
+.vs .bar.a{top:0}
+.vs .bar.b{top:16px}
+.labor{display:grid;grid-template-columns:auto 1fr 64px;gap:8px;align-items:center;font-size:.8rem;margin:6px 0}
+.labor .trk{position:relative;height:12px;border-radius:99px;background:rgba(59,46,32,.1)}
+.labor .trk i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:var(--rust);transition:width .25s}
+.labor .trk em{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--brick)}
+.labor .v{font-family:"DM Mono",monospace;text-align:right}
+
+/* timeline */
+.tl{width:100%;height:auto;display:block;touch-action:none;cursor:crosshair}
+.tl text{font-family:"DM Mono",monospace;font-size:10px;fill:var(--ink-2)}
+.tl-legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.74rem;color:var(--ink-2);margin:6px 0 0}
+.tl-legend span{display:inline-flex;align-items:center;gap:6px}
+.tl-legend i{width:16px;height:3px;background:var(--c);border-radius:2px}
+.log{list-style:none;margin:0;padding:0;max-height:280px;overflow:auto;font-size:.8rem;display:flex;flex-direction:column}
+.log li{display:grid;grid-template-columns:64px 1fr;gap:10px;padding:6px 2px;border-top:1px dashed var(--rule);line-height:1.4}
+.log li:first-child{border-top:0}
+.log li b{font-family:"DM Mono",monospace;font-weight:500;font-size:.72rem;color:var(--ink-2)}
+.log li.m b{color:var(--brick)}
+.log li.g span{color:var(--brick)}
+.log li.h span{font-weight:700}
+
+/* report */
+.report{display:none}
+.report.show{display:block}
+.report .stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-top:8px}
+.report .stat{border:1px solid var(--rule);border-radius:10px;padding:10px 12px;background:#fff}
+.report .stat b{display:block;font-family:"Archivo Black",sans-serif;font-size:1.45rem;line-height:1.05}
+.report .stat span{font-size:.76rem;color:var(--ink-2)}
+.modebar{display:flex;height:14px;border-radius:5px;overflow:hidden;margin:12px 0 4px}
+.modebar i{display:block;height:100%}
+
+/* manifest table */
+details.basis summary{cursor:pointer;font-family:"IM Fell English SC",serif;font-size:1.2rem;list-style:none}
+details.basis summary::-webkit-details-marker{display:none}
+details.basis summary::after{content:" +";font-family:"DM Mono",monospace;color:var(--brick)}
+details.basis[open] summary::after{content:" –"}
+.tbl{width:100%;border-collapse:collapse;font-size:.78rem;margin-top:10px}
+.tbl th,.tbl td{padding:5px 6px;border-bottom:1px solid var(--rule);text-align:right}
+.tbl th:first-child,.tbl td:first-child{text-align:left}
+.tbl th{font-family:"DM Mono",monospace;font-weight:500;font-size:.66rem;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-2)}
+.tbl tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
+.basis-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+@media (max-width:860px){.basis-grid{grid-template-columns:1fr}}
+.basis ul{margin:8px 0 0;padding-left:18px;font-size:.84rem}
+.basis li{margin:4px 0}
+footer{background:var(--plum);color:var(--ivory);text-align:center;padding:26px 0;font-size:.85rem}
+footer p{margin:0;color:rgba(250,247,244,.82)}
+@media (prefers-reduced-motion:reduce){.gate.trip i{animation:none}*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="index.html">Project ANI</a>
+    <a class="back" href="index.html#deliverables">← Deliverables</a>
+  </div>
+</header>
+
+<section class="head">
+  <div class="wrap">
+    <div>
+      <p class="kick mono">Interactive model · 15 crew · 500 sols</p>
+      <h1>ANI Mission <em>Simulator</em></h1>
+      <p>Run the food system sol by sol. Inject dust storms, crop blight and equipment faults, and watch ANI's hard gates, Resource Health Index and four operating modes respond, with food, oxygen, water, power and crew time tracked throughout.</p>
+    </div>
+    <div class="clock">
+      <div class="clockbox"><span class="mono">Sol</span><b id="solNum">0</b><span class="mono" style="color:rgba(244,236,216,.6)">of 500</span></div>
+      <div class="modepill" id="modePill"><span>Operating mode</span><b id="modeName">Florere</b><span id="modeIntent">Full table</span></div>
+    </div>
+  </div>
+</section>
+
+<div class="controls">
+  <div class="wrap">
+    <button class="btn primary" id="playBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="playIcon" d="M7 4v16l13-8z" fill="currentColor"/></svg><span id="playLbl">Run mission</span></button>
+    <button class="btn" id="stepBtn" type="button">+1 sol</button>
+    <button class="btn" id="resetBtn" type="button">Reset</button>
+    <label class="ctl-label" for="preset">Scenario</label>
+    <select id="preset" class="presetSel">
+          <option value="nominal">Nominal mission</option>
+          <option value="dust">Global dust storm</option>
+          <option value="blight">Crop blight + water recovery fault</option>
+          <option value="bus">Power bus fault</option>
+          <option value="cascade">Cascade: everything goes wrong</option>
+          <option value="drill">Commanded Tenere drill</option>
+          <option value="custom">Custom (empty)</option>
+        </select>
+    <span class="ctl-label">Speed</span>
+    <div class="seg" role="group" aria-label="Simulation speed">
+      <button type="button" data-speed="2" aria-pressed="false">2×</button>
+      <button type="button" data-speed="8" aria-pressed="true">8×</button>
+      <button type="button" data-speed="25" aria-pressed="false">25×</button>
+      <button type="button" data-speed="500" aria-pressed="false">Max</button>
+    </div>
+    <div class="progress" aria-hidden="true"><i id="prog"></i></div>
+    <span class="ctl-label" id="viewing"></span>
+  </div>
+</div>
+
+<main class="wrap grid">
+  <!-- ============ SIDE: scenario + settings ============ -->
+  <aside class="side">
+    <section class="card" aria-labelledby="scn-h">
+      <h2 id="scn-h">Event timeline</h2>
+      <p class="sub">Events in this scenario. Pick a preset in the bar above, or add your own below.</p>
+      <ul class="evlist" id="evList" aria-label="Scheduled events"></ul>
+    </section>
+
+    <section class="card" aria-labelledby="inj-h">
+      <h2 id="inj-h">Inject an event</h2>
+      <p class="sub">Add it to the timeline. If the mission is running, it fires on the sol you choose.</p>
+      <div class="field">
+        <label for="evType">Event</label>
+        <select id="evType"></select>
+        <div class="hint" id="evDesc"></div>
+      </div>
+      <div id="evParams"></div>
+      <div class="inline">
+        <div class="field"><label for="evSol">Start sol</label><input type="number" id="evSol" min="1" max="500" value="120"></div>
+        <div class="field" id="durWrap"><label for="evDur">Duration (sols)</label><input type="number" id="evDur" min="1" max="200" value="20"></div>
+      </div>
+      <button class="btn primary" id="addEv" type="button" style="width:100%;justify-content:center">Add to timeline</button>
+    </section>
+
+    <section class="card" aria-labelledby="set-h">
+      <h2 id="set-h">Mission settings</h2>
+      <p class="sub">Defaults reproduce the Technical Appendix baseline.</p>
+      <div class="field">
+        <label for="sYield">CEA production case</label>
+        <select id="sYield">
+          <option value="1">Nominal · f<sub>MCR</sub> 0.85 · 26,731 kcal/sol</option>
+          <option value="0.95">95% sensitivity · 25,394 kcal/sol</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="sCap">Crop condensate capture <output id="oCap">95%</output></label>
+        <input type="range" id="sCap" min="80" max="98" step="1" value="95">
+        <div class="hint">Appendix design case 95%; 98% sensitivity.</div>
+      </div>
+      <div class="field">
+        <label for="sWater">Habitat makeup water available <output id="oWater">150 L/sol</output></label>
+        <input type="range" id="sWater" min="40" max="400" step="5" value="150">
+        <div class="hint">Assumed habitat allocation. ANI needs ~135 L/sol in Florere at 95% capture; each 1% of capture lost adds ~25 L/sol.</div>
+      </div>
+      <div class="field">
+        <label for="sMargin">Contingency Earth food beyond plan <output id="oMargin">0%</output></label>
+        <input type="range" id="sMargin" min="0" max="20" step="1" value="0">
+        <div class="hint">At 0%, non-reserve Earth food exactly closes the nominal mission (9,397,000 kcal).</div>
+      </div>
+      <div class="field">
+        <label for="sEva">Crew EVA hours per week <output id="oEva">0 h</output></label>
+        <input type="range" id="sEva" min="0" max="60" step="2" value="0">
+        <div class="hint">Adds 200 kcal per EVA hour (STD-3001).</div>
+      </div>
+      <label class="check"><input type="checkbox" id="sFerm"> <span>Count Fermentary secondary calories <br><span class="hint" style="font-size:.74rem;color:var(--ink-2)">Unverified research sensitivity, up to 2,630 kcal/sol. Off in the compliance baseline.</span></span></label>
+      <label class="check"><input type="checkbox" id="sManual"> <span>I validate mode changes myself<br><span class="hint" style="font-size:.74rem;color:var(--ink-2)">Pauses for your approval on every step-up and reserve opening, as the crew would.</span></span></label>
+    </section>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <div class="main">
+
+    <!-- Decision engine -->
+    <section class="card" aria-labelledby="eng-h">
+      <h2 id="eng-h">Decision engine</h2>
+      <p class="sub">Layer 1 checks eight non-compensable hard gates. Layer 2 scores resource health. ANI recommends; the crew decides.</p>
+      <div class="engine">
+        <div>
+          <div class="ladder" id="ladder"></div>
+          <div class="rhi-top">
+            <div><span class="mono" style="color:var(--ink-2)">Resource Health Index</span><div class="rhi-num" id="rhiNum">100<small>/100</small></div></div>
+            <div style="text-align:right"><span class="mono" style="color:var(--ink-2)">Band says</span><div id="bandSays" style="font-family:'IM Fell English SC',serif;font-size:1.3rem">Florere</div></div>
+          </div>
+          <div class="bandbar" aria-hidden="true">
+            <i style="width:50%;background:var(--servare)"></i><i style="width:20%;background:var(--tenere)"></i><i style="width:15%;background:var(--crescere)"></i><i style="width:15%;background:var(--florere)"></i>
+            <span class="bandmark" id="bandMark" style="left:100%"></span>
+          </div>
+          <div class="bandlab"><span>0</span><span>Servare &lt;50</span><span>Tenere 50</span><span>Crescere 70</span><span>Florere 85</span></div>
+          <div id="comps" style="margin-top:12px"></div>
+          <div class="formula">RHI = 100 × (0.30 Power + 0.20 Water + 0.20 Production + 0.15 Pantry + 0.10 Labor + 0.05 Data)</div>
+        </div>
+        <div>
+          <span class="mono" style="color:var(--ink-2)">Hard gates · checked first</span>
+          <div class="gates" id="gates" style="margin-top:8px"></div>
+          <div class="verdict" id="verdict"><b>ANI recommendation</b><span>All gates clear. Resources support the full table.</span></div>
+          <div class="approve" id="approve" role="alertdialog" aria-labelledby="apTitle">
+            <p id="apTitle"><b>Crew validation needed.</b> <span id="apText"></span></p>
+            <div class="btns"><button class="btn primary" id="apYes" type="button">Approve</button><button class="btn" id="apNo" type="button">Hold current mode</button></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Food + nutrition -->
+    <div class="row2">
+      <section class="card" aria-labelledby="food-h">
+        <h2 id="food-h">Food energy</h2>
+        <p class="sub">Today's 15-crew demand and where it came from.</p>
+        <span class="mono tag">kcal / sol</span>
+        <div class="pair">
+          <div><span class="mono">Delivered per crew member</span><div class="big" id="fPer">3,035<small>kcal</small></div></div>
+          <div><span class="mono">Mission in-situ share</span><div class="big" id="fShare">–<small>%</small></div></div>
+        </div>
+        <div class="meter" id="fMeter"><i style="background:var(--florere)"></i><i style="background:#7FA36B"></i><i style="background:var(--gold)"></i><i style="background:var(--brick)"></i><i style="background:repeating-linear-gradient(45deg,#d9cdb5 0 5px,#eee4cf 5px 10px)"></i></div>
+        <div class="legend"><span><i style="--c:var(--florere)"></i>CEA crops</span><span><i style="--c:#7FA36B"></i>Fermentary credit</span><span><i style="--c:var(--gold)"></i>Earth provisions</span><span><i style="--c:var(--brick)"></i>Locked reserve</span><span><i style="--c:#d9cdb5"></i>Unmet</span></div>
+        <div class="kv"><span>Crew demand</span><span id="fDem">45,525</span></div>
+        <div class="kv"><span>CEA output</span><span id="fCea">26,731</span></div>
+        <div class="kv"><span>Fermentary secondary credit</span><span id="fFerm">0</span></div>
+        <div class="kv"><span>Earth provisions drawn</span><span id="fEarth">18,794</span></div>
+        <div class="kv"><span>Locked reserve drawn</span><span id="fRes">0</span></div>
+        <p class="note">The 50% in-situ rule is measured over the whole mission. Transformed foods (tofu, miso, sourdough) are never counted twice.</p>
+      </section>
+
+      <section class="card" aria-labelledby="pan-h">
+        <h2 id="pan-h">Pantry &amp; reserves</h2>
+        <p class="sub">Prepared food cubes bridge biological lag; the reserve stays locked.</p>
+        <div class="pair">
+          <div><span class="mono">Cube buffer</span><div class="big" id="pCubes">14.0<small>sols</small></div></div>
+          <div><span class="mono">Earth food left</span><div class="big" id="pEarth">100<small>%</small></div></div>
+        </div>
+        <div class="kv"><span>Prepared breakfast/lunch cubes</span><span id="pCubeN">1,050 of 1,050</span></div>
+        <div class="kv"><span>Non-reserve Earth provisions</span><span id="pEarthK">9,397,000 kcal</span></div>
+        <div class="kv"><span>Earth food lasts, at today's draw</span><span id="pEarthD">500 sols</span></div>
+        <div class="kv"><span>Locked emergency reserve</span><span id="pRes">1,138,125 kcal · 25.0 sols</span></div>
+        <div class="kv"><span>Reserve status</span><span id="pResS" class="ok">Locked</span></div>
+        <p class="note">75 cubes are eaten each sol; one weekly batch (line capacity 600) refills the wall, so a depleted buffer rebuilds over a few weeks. Dinner is always cooked fresh.</p>
+      </section>
+    </div>
+
+    <!-- Atmosphere, water, power -->
+    <div class="row3">
+      <section class="card" aria-labelledby="atm-h">
+        <h2 id="atm-h">Oxygen &amp; CO₂</h2>
+        <p class="sub">Crop gas exchange vs crew metabolism.</p>
+        <span class="mono tag">kg / sol</span>
+        <div class="pair">
+          <div><span class="mono">Crop O₂ made</span><div class="big" id="aO2">14.9<small>kg</small></div></div>
+          <div><span class="mono">Of crew O₂ need</span><div class="big" id="aPct">111<small>%</small></div></div>
+        </div>
+        <div class="vs"><div class="bar a" id="aBarP" style="background:var(--o2)"></div><div class="bar b" id="aBarC" style="background:var(--ink-2)"></div></div>
+        <div class="legend"><span><i style="--c:var(--o2)"></i>Crops produce</span><span><i style="--c:var(--ink-2)"></i>Crew consume</span></div>
+        <div class="kv"><span>Crew O₂ consumed</span><span id="aCrewO2">13.43</span></div>
+        <div class="kv"><span>Crop CO₂ taken up</span><span id="aCO2">20.5</span></div>
+        <div class="kv"><span>Crew CO₂ exhaled</span><span id="aCrewCO2">16.28</span></div>
+        <p class="note">Screening estimate only. ECLSS keeps authority over the atmosphere; ANI takes no O₂ credit.</p>
+      </section>
+
+      <section class="card" aria-labelledby="wat-h">
+        <h2 id="wat-h">Water</h2>
+        <p class="sub">Recirculating flow vs true makeup.</p>
+        <span class="mono tag">L / sol</span>
+        <div class="pair">
+          <div><span class="mono">Makeup needed</span><div class="big" id="wNeed">135<small>L</small></div></div>
+          <div><span class="mono">Available</span><div class="big" id="wHave">150<small>L</small></div></div>
+        </div>
+        <div class="vs"><div class="bar a" id="wBarN" style="background:var(--blue)"></div><div class="bar b" id="wBarH" style="background:var(--teal)"></div></div>
+        <div class="legend"><span><i style="--c:var(--blue)"></i>Needed</span><span><i style="--c:var(--teal)"></i>Available</span></div>
+        <div class="kv"><span>Crop transpiration</span><span id="wTr">2,466</span></div>
+        <div class="kv"><span>Condensate recovered</span><span id="wRec">2,343</span></div>
+        <div class="kv"><span>Capture rate</span><span id="wCap">95%</span></div>
+        <p class="note">Transpiration from BVAD crop rates × ANI's crop areas.</p>
+      </section>
+
+      <section class="card" aria-labelledby="pow-h">
+        <h2 id="pow-h">Power</h2>
+        <p class="sub">What the mode needs vs what the habitat can give.</p>
+        <span class="mono tag">kWh / sol</span>
+        <div class="pair">
+          <div><span class="mono">Mode needs</span><div class="big" id="pwNeed">2,119</div></div>
+          <div><span class="mono">Available</span><div class="big" id="pwHave">2,119</div></div>
+        </div>
+        <div class="meter" id="pwMeter"><i style="background:var(--gold)"></i><i style="background:var(--rust)"></i><i style="background:rgba(59,46,32,.12)"></i></div>
+        <div class="legend"><span><i style="--c:var(--gold)"></i>CEA crops</span><span><i style="--c:var(--rust)"></i>Kitchen, pantry, recovery</span></div>
+        <div class="kv"><span>Average draw</span><span id="pwKw">85.9 kW</span></div>
+        <div class="kv"><span>Protected floor</span><span>502</span></div>
+        <div class="kv"><span>Fermentary output</span><span id="pwFerm">20 kg/sol</span></div>
+      </section>
+    </div>
+
+    <!-- Nutrition + labor -->
+    <div class="row2">
+      <section class="card" aria-labelledby="nut-h">
+        <h2 id="nut-h">Nutrition</h2>
+        <p class="sub" id="nSub">Full table: fresh crops, fermented foods, cubes and a shared dinner.</p>
+        <div class="pair">
+          <div><span class="mono">Grown in situ today</span><div class="big" id="nFresh">58.7<small>%</small></div></div>
+          <div><span class="mono">Calorie floor</span><div class="big ok" id="nFloor">Met</div></div>
+        </div>
+        <div class="meter"><i style="width:55%;background:var(--gold)"></i><i style="width:20%;background:var(--brick)"></i><i style="width:25%;background:var(--rust)"></i></div>
+        <div class="legend"><span><i style="--c:var(--gold)"></i>Carbohydrate 55%</span><span><i style="--c:var(--brick)"></i>Protein 20%</span><span><i style="--c:var(--rust)"></i>Fat 25%</span></div>
+        <div class="kv"><span>Planning targets per crew member</span><span>417 g C · 152 g P · 84 g F</span></div>
+        <div class="kv"><span>Menu protein range (14-sol cycle)</span><span>101–148 g</span></div>
+        <div class="kv"><span>Fresh greens & vegetables</span><span id="nGreens">Full rotation</span></div>
+        <div class="kv"><span>Micronutrient watch</span><span id="nMicro">Routine</span></div>
+      </section>
+
+      <section class="card" aria-labelledby="lab-h">
+        <h2 id="lab-h">Crew time</h2>
+        <p class="sub">Two specialists run ANI within a 45-hour week each.</p>
+        <div class="labor"><span>Food Systems Engineer</span><div class="trk"><i id="lFse"></i><em style="left:100%"></em></div><span class="v" id="lFseV">38.0 h</span></div>
+        <div class="labor"><span>Nutrition Specialist</span><div class="trk"><i id="lNs"></i><em style="left:100%"></em></div><span class="v" id="lNsV">42.5 h</span></div>
+        <div class="kv" style="margin-top:8px"><span>Required this mode (FSE · NS)</span><span id="lReq">38.0 · 42.5 h/wk</span></div>
+        <div class="kv"><span>Available (FSE · NS)</span><span id="lAv">45 · 45 h/wk</span></div>
+        <div class="kv"><span>EVA food add-on</span><span id="lEva">0 kcal/sol</span></div>
+        <p class="note">Bars show required hours against each person's 45-hour ceiling (red line).</p>
+      </section>
+    </div>
+
+    <!-- Timeline -->
+    <section class="card" aria-labelledby="tl-h">
+      <h2 id="tl-h">Mission timeline</h2>
+      <p class="sub">Hover or drag across the chart to inspect any sol that has run.</p>
+      <svg class="tl" id="tl" viewBox="0 0 1000 260" role="img" aria-label="Timeline of operating mode, RHI, in-situ calories and Earth food over 500 sols"></svg>
+      <div class="tl-legend">
+        <span><i style="--c:var(--ink)"></i>RHI</span>
+        <span><i style="--c:var(--florere)"></i>In-situ kcal/sol (share of demand)</span>
+        <span><i style="--c:var(--gold)"></i>Earth food remaining</span>
+        <span><i style="--c:var(--brick)"></i>Locked reserve remaining (dashed)</span>
+        <span><i style="--c:rgba(168,93,60,.35);height:9px;width:12px"></i>Event window</span>
+      </div>
+    </section>
+
+    <!-- End report -->
+    <section class="card report" id="report" aria-labelledby="rep-h">
+      <h2 id="rep-h">Mission report</h2>
+      <p class="sub" id="repSub"></p>
+      <div class="modebar" id="repModes"></div>
+      <div class="legend"><span><i style="--c:var(--florere)"></i>Florere</span><span><i style="--c:var(--crescere)"></i>Crescere</span><span><i style="--c:var(--tenere)"></i>Tenere</span><span><i style="--c:var(--servare)"></i>Servare</span></div>
+      <div class="stats" id="repStats"></div>
+    </section>
+
+    <!-- Log -->
+    <section class="card" aria-labelledby="log-h">
+      <h2 id="log-h">ANI log</h2>
+      <p class="sub">What ANI detected, recommended and what the crew approved.</p>
+      <ul class="log" id="log"></ul>
+    </section>
+
+    <!-- Basis -->
+    <section class="card">
+      <details class="basis">
+        <summary>Model basis &amp; sources</summary>
+        <div class="basis-grid">
+          <div>
+            <ul>
+              <li><b>Food demand:</b> 15 crew × 3,035 kcal = 45,525 kcal/sol (NASA-STD-3001 via challenge rules), plus 200 kcal per EVA hour.</li>
+              <li><b>CEA output:</b> 594 m² active canopy (225 m² × 3 tiers × 0.88), BVAD Table 4-90 productivities, mixed-crop realization 0.85 → 26,731 kcal/sol. Appendix A02.3.</li>
+              <li><b>Crop response after a mode change:</b> time-indexed output from Appendix Table 7.78; recovery after step-up follows the 60–140-sol restoration window (modeled ≈0.9% of nominal per sol).</li>
+              <li><b>Mode resource targets:</b> power 2,119 / 1,589 / 1,059 / 502 kWh/sol; water makeup ~135 / 107 / 75 / 35 L/sol; labor and Fermentary output by mode. Appendix Tables 7.76 and 3.23.</li>
+              <li><b>RHI and gates:</b> six weighted inputs, bands 85 / 70 / 50, two-sol confirmation for step-down, +5 points for two sols plus human validation for step-up. Appendix A06.2.</li>
+              <li><b>Food-crisis rule (simulator assumption):</b> once non-reserve Earth food runs out, a low RHI no longer pushes ANI to a lower mode, and the crew may step up as far as power and water allow, because a lower mode would only cut food production.</li>
+              <li><b>Power-honest rule:</b> ANI never recommends a mode that verified power or water cannot supply; electrical loads shed the same sol, crop output follows biology.</li>
+              <li><b>Earth food:</b> 9,397,000 kcal non-reserve; 1,138,125 kcal locked reserve (25 sols), opened only in Servare with Commander authority.</li>
+              <li><b>Crew metabolism (BVAD Rev 2, 2022):</b> 0.895 kg O₂ consumed and 1.085 kg CO₂ produced per crew member per day.</li>
+              <li><b>Crop gas exchange and transpiration:</b> BVAD Table 4-91 rates × ANI crop areas × 0.85, scaled by the mode's lighting. Transpiration totals 2,466 L/sol at full canopy, matching Appendix A05.3.</li>
+            </ul>
+            <p class="note">Simplifications: sols are treated as days for BVAD per-day rates; the RHI scores measure today's resources against the full-table (Florere) requirement; event magnitudes are illustrative inputs, not predictions. Sources: ANI Technical Appendix A01, A02, A05, A06; Ewert, Chen &amp; Powell, <i>Life Support Baseline Values and Assumptions Document</i>, NASA/TP-2015-218570/REV2 (2022).</p>
+          </div>
+          <div>
+            <span class="mono" style="color:var(--ink-2)">CEA crop manifest · full canopy</span>
+            <table class="tbl" id="cropTbl"><thead><tr><th>Crop</th><th>m²</th><th>kcal/sol</th><th>O₂ g/m²·d</th><th>H₂O L/m²·d</th></tr></thead><tbody></tbody></table>
+          </div>
+        </div>
+      </details>
+    </section>
+  </div>
+</main>
+
+<footer><p>This is a personal project page, not an official NASA or challenge website.</p></footer>
+
+<script>
+(()=>{
+'use strict';
+/* ================= CONSTANTS (Technical Appendix + BVAD) ================= */
+const CREW=15, SOLS=500, KCAL_P=3035, DEMAND=CREW*KCAL_P;          // 45,525
+const CEA_NOM=26731;                                                // kcal/sol, fMCR 0.85
+const EARTH_NR=9397000, RESERVE=1138125;
+const MODES=['F','C','T','S'];
+const M={
+  F:{name:'Florere',intent:'Full table',color:'#4E7A4E',power:2118.73,water:135,lf:1.000,ferm:20,fermK:2630,fse:38,ns:42.5,plateau:1.00,
+     nut:'Full table: fresh crops, fermented foods, cubes and a shared dinner.',greens:'Full rotation',micro:'Routine'},
+  C:{name:'Crescere',intent:'Reduced table',color:'#C08A2E',power:1589,water:107,lf:0.775,ferm:18,fermK:2000,fse:36,ns:39,plateau:0.70,
+     nut:'Reduced table: lighting derated, pantry bridges the lag, variety narrows.',greens:'Reduced rotation',micro:'Weekly review'},
+  T:{name:'Tenere',intent:'Core table',color:'#7A2E10',power:1059,water:75,lf:0.516,ferm:12,fermK:1000,fse:34,ns:34,plateau:0.35,
+     nut:'Core table: nutrition over variety; stored cubes and shelf-stable foods.',greens:'Protected core only',micro:'Heightened (stored-food reliance)'},
+  S:{name:'Servare',intent:'Survival table',color:'#4A1008',power:502,water:35,lf:0.191,ferm:2,fermK:0,fse:30,ns:30,plateau:0.10,
+     nut:'Survival table: reserve feeding, manual prep, protect seed and cultures.',greens:'Seed & culture protection',micro:'Medical oversight'}
+};
+const BAND={F:85,C:70,T:50,S:0};
+const SCHED={ // Table 7.78 time-indexed CEA output after mode entry (fraction of 26,731)
+  F:d=>1, C:d=>d<=5?.95:d<=15?.80:.70, T:d=>d<=5?.90:d<=15?.60:d<=30?.40:.35, S:d=>d<=5?.80:d<=15?.30:.10 };
+const RECOV=0.009;                  // per sol, inside the 60–140-sol restoration window
+const TRANSP=2466, PROC_LOSS=11.39; // L/sol, Appendix A05.3
+const O2_CREW=0.895*CREW, CO2_CREW=1.085*CREW; // BVAD Rev 2
+const CUBES_MAX=1050, CUBES_DAY=75, CUBE_LINE=600; // 600 containers/week line capacity (A05.6)
+const W={power:.30,water:.20,production:.20,pantry:.15,labor:.10,data:.05};
+const GATES=[
+  ['food','Unsafe or unverified food'],['storage','Safe storage temperature'],['sanit','Sanitation capability'],['reserve','Reserve integrity'],
+  ['power','Minimum protected power'],['bio','Fermentary / bioreactor containment'],['water','Water quality'],['data','Critical sensor data']];
+// Crop manifest: [name, m², kcal/sol, BVAD O2 g/m²d, CO2 g/m²d, H2O L/m²d, proxy?]
+const CROPS=[
+ ['Potato',142.56,9187,32.23,45.23,4.00],['Sweet potato',100.98,7632,41.12,56.54,2.88],['Dwarf wheat',59.40,3635,56.00,77.00,11.79],
+ ['Dwarf rice',47.52,1319,36.55,50.26,3.43],['Soybean',89.10,1650,13.91,19.13,4.70],['Common bean',17.82,530,30.67,42.17,2.53],
+ ['Lettuce',11.88,199,7.78,10.70,2.10],['Spinach',8.91,149,7.78,10.70,1.77],['Kale*',8.91,149,7.78,10.70,1.77],['Mizuna*',5.94,100,7.78,10.70,1.77],
+ ['Bok choy*',5.94,92,7.78,10.70,1.77],['Radish',5.94,83,11.86,16.31,1.77],['Carrot',11.88,317,16.36,22.50,1.77],['Broccoli microgreens*',5.94,100,7.78,10.70,1.77],
+ ['Green onion',8.91,204,10.67,14.67,1.74],['Dwarf tomato',17.82,474,26.36,36.24,2.77],['Bell pepper',8.91,237,24.71,33.98,2.77],['Strawberry',11.88,252,25.32,34.82,2.22],
+ ['Culinary herbs*',23.76,422,10.67,14.67,1.74]];
+const O2_FULL=CROPS.reduce((s,c)=>s+c[1]*c[3],0)/1000;   // kg/sol, full canopy
+const CO2_FULL=CROPS.reduce((s,c)=>s+c[1]*c[4],0)/1000;
+const MCR=0.85;
+
+/* ================= EVENTS ================= */
+const EV={
+  dust:{label:'Dust storm',color:'#A85D3C',desc:'Solar output falls; habitat can give ANI less power.',dur:40,
+        p:[['avail','Power available to ANI',55,10,100,'%']]},
+  bus:{label:'Power bus fault',color:'#B52318',desc:'Sudden loss of most power. Below 502 kWh/sol trips the protected-power gate.',dur:3,
+        p:[['avail','Power available to ANI',20,0,100,'%']]},
+  blight:{label:'Crop blight',color:'#4E7A4E',desc:'Part of the canopy is sacrificed. Mature harvest is protected for 5 sols, then replanting takes 60–140 sols.',dur:null,
+        p:[['sev','Canopy sacrificed',30,5,90,'%']]},
+  capture:{label:'Condensate recovery degraded',color:'#4F7FB8',desc:'Water recovery hardware underperforms; more makeup water is needed.',dur:25,
+        p:[['cap','Capture rate during fault',85,50,98,'%']]},
+  watergate:{label:'Water quality failure',color:'#2F5E8F',desc:'Hard gate. A return stream fails quality checks and is diverted to the hold tank.',dur:5,
+        p:[['divert','Condensate diverted',35,5,100,'%']]},
+  storage:{label:'Pantry chilled-zone failure',color:'#7A2E10',desc:'Hard gate. Affected cube lots are held and disposed of.',dur:2,
+        p:[['lose','Cube inventory lost',40,5,100,'%']]},
+  lot:{label:'Unsafe food lot',color:'#B52318',desc:'Hard gate. One 100-container lot fails verification and is disposed of.',dur:2,p:[]},
+  sanit:{label:'Sanitation equipment down',color:'#6E5D48',desc:'Hard gate. No cube batches or Fermentary work until the washer and CIP are restored.',dur:6,p:[]},
+  bio:{label:'Fermentary contamination',color:'#4A1F45',desc:'Hard gate. Vessels isolated; culture hold; no Fermentary output.',dur:21,p:[]},
+  illness:{label:'Specialist unavailable',color:'#A16C8E',desc:'Illness or injury; backup crew covers part of the role.',dur:10,
+        p:[['role','Role','NS',null,null,'role'],['avail','Hours still covered',40,0,100,'%']]},
+  data:{label:'Sensor / data outage',color:'#3B2E20',desc:'Records go missing. Critical outages trip the data gate and force manual verification.',dur:4,
+        p:[['valid','Records still valid',50,0,100,'%']]},
+  reserve:{label:'Reserve integrity alarm',color:'#4A1008',desc:'Hard gate. The locked reserve cannot be opened until verified.',dur:5,p:[]},
+  drill:{label:'Commanded mode',color:'#BE8A3E',desc:'The Commander orders a mode for a set time (a drill or a planned derate).',dur:15,
+        p:[['mode','Mode','T',null,null,'mode']]}
+};
+const PRESETS={
+  nominal:[],
+  dust:[{t:'dust',sol:150,dur:30,p:{avail:60}}],
+  blight:[{t:'blight',sol:90,dur:1,p:{sev:25}},{t:'capture',sol:220,dur:20,p:{cap:93}}],
+  bus:[{t:'bus',sol:200,dur:3,p:{avail:18}}],
+  cascade:[{t:'bus',sol:60,dur:3,p:{avail:18}},{t:'blight',sol:120,dur:1,p:{sev:40}},{t:'illness',sol:125,dur:14,p:{role:'NS',avail:30}},
+           {t:'dust',sol:300,dur:60,p:{avail:45}},{t:'storage',sol:318,dur:2,p:{lose:50}},{t:'bio',sol:330,dur:21,p:{}}],
+  drill:[{t:'drill',sol:100,dur:15,p:{mode:'T'}}],
+  custom:[]
+};
+
+/* ================= STATE ================= */
+let events=[], settings={}, S=null, hist=[], logItems=[], timer=null, speed=8, sel=null, pending=null, finished=false;
+const $=id=>document.getElementById(id);
+const fmt=(n,d=0)=>Number(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const rank=m=>MODES.indexOf(m);
+const worse=(a,b)=>rank(a)>=rank(b)?a:b;
+
+function readSettings(){
+  settings={yield:+$('sYield').value,cap:+$('sCap').value/100,water:+$('sWater').value,margin:+$('sMargin').value/100,
+    eva:+$('sEva').value,ferm:$('sFerm').checked,manual:$('sManual').checked};
+}
+function freshState(){
+  return {t:0,mode:'F',modeDay:0,cf:1,cfEntry:1,health:1,blights:[],cubes:CUBES_MAX,earth:EARTH_NR*(1+settings.margin),reserve:RESERVE,
+    below:0,above:0,cum:{insitu:0,earth:0,reserve:0,demand:0,unmet:0},modeSols:{F:0,C:0,T:0,S:0},minRhi:100,breaches:0,
+    reserveOpened:false,heldStepUp:0,firedEvents:new Set()};
+}
+
+/* ================= ONE SOL ================= */
+function active(t){return events.filter(e=>t>=e.sol&&t<e.sol+(e.dur||1));}
+function step(){
+  if(S.t>=SOLS||pending) return false;
+  const t=S.t+1, act=active(t), gate={}; GATES.forEach(g=>gate[g[0]]=false);
+  // fire one-shot effects at start sol
+  events.forEach((e,i)=>{ if(e.sol===t && !S.firedEvents.has(i)){ S.firedEvents.add(i); fire(e,t);} });
+  // resources today
+  let availPct=1, cap=settings.cap, fseA=45, nsA=45, dataValid=1, commanded=null;
+  act.forEach(e=>{
+    if(e.t==='dust'||e.t==='bus') availPct=Math.min(availPct,e.p.avail/100);
+    if(e.t==='capture') cap=Math.min(cap,e.p.cap/100);
+    if(e.t==='watergate'){ cap=cap*(1-e.p.divert/100); gate.water=true; }
+    if(e.t==='storage') gate.storage=true;
+    if(e.t==='lot') gate.food=true;
+    if(e.t==='sanit') gate.sanit=true;
+    if(e.t==='bio') gate.bio=true;
+    if(e.t==='reserve') gate.reserve=true;
+    if(e.t==='illness'){ if(e.p.role==='FSE') fseA=Math.min(fseA,45*e.p.avail/100); else nsA=Math.min(nsA,45*e.p.avail/100); }
+    if(e.t==='data'){ dataValid=Math.min(dataValid,e.p.valid/100); if(e.p.valid<60) gate.data=true; }
+    if(e.t==='drill') commanded=e.p.mode;
+  });
+  const availPower=M.F.power*availPct;
+  if(availPower<M.S.power) gate.power=true;
+  // canopy health from blights (protected 5 sols, then sacrificed, then replant)
+  let health=1;
+  S.blights.forEach(b=>{ const d=t-b.sol; if(d<5) return; const rec=Math.min(1,(d-5)/100); health*=1-b.sev*(1-rec); });
+  S.health=health;
+  // feasibility caps (power-honest)
+  const waterNeed=m=>TRANSP*M[m].lf*health*(1-cap)+PROC_LOSS;
+  let powerCap='S'; for(const m of MODES){ if(M[m].power<=availPower+1e-6){ powerCap=m; break; } }
+  let waterCap='S'; for(const m of MODES){ if(waterNeed(m)<=settings.water+1e-6){ waterCap=m; break; } }
+  const feasible=worse(powerCap,waterCap);
+  // scores vs full-table requirement
+  const earthDrawEst=Math.max(1,DEMAND+evaKcal()-CEA_NOM*settings.yield*S.cf*health);
+  const earthDays=S.earth/earthDrawEst;
+  const sc={
+    power:clamp(availPower/M.F.power),
+    water:clamp(settings.water/waterNeed('F')),
+    production:clamp(S.cf*health),
+    pantry:clamp(Math.min(earthDays/Math.min(14,SOLS-t+1),(S.cubes/CUBES_DAY+(act.some(e=>e.t==='sanit')?0:7))/14)),
+    labor:clamp(Math.min(fseA/M.F.fse,nsA/M.F.ns)),
+    data:clamp(dataValid)
+  };
+  const rhi=100*(W.power*sc.power+W.water*sc.water+W.production*sc.production+W.pantry*sc.pantry+W.labor*sc.labor+W.data*sc.data);
+  const band=rhi>=85?'F':rhi>=70?'C':rhi>=50?'T':'S';
+  // decide
+  let target=S.mode, why='', immediate=false, human=null;
+  const foodCrisis=S.earth<1; // stored food gone: never cut production on score alone
+  let rec=commanded?worse(commanded,feasible):worse(band,feasible);
+  if(gate.power) rec='S';
+  if(rank(rec)>rank(S.mode)){ // step-down
+    if(gate.power){ target='S'; immediate=true; why=`Protected-power gate: only ${fmt(availPower)} kWh/sol available, below the 502 floor.`; }
+    else if(rank(feasible)>rank(S.mode)){ target=feasible; immediate=true;
+      why=rank(powerCap)>rank(S.mode)?`Power-honest load shed: ${fmt(availPower)} kWh/sol cannot run ${M[S.mode].name} (${fmt(M[S.mode].power)}).`
+                                       :`Water-honest derate: makeup need ${fmt(waterNeed(S.mode))} L/sol exceeds ${fmt(settings.water)} available.`; }
+    else if(commanded){ target=rec; immediate=true; why=`Commander orders ${M[rec].name}.`; }
+    else if(foodCrisis){ S.below=0; }
+    else { S.below++; if(S.below>=2){ target=band; why=`RHI ${rhi.toFixed(1)} below the ${M[S.mode].name} band for two sols.`; } }
+  } else S.below=0;
+  if(commanded){
+    S.above=0;
+    if(rank(rec)<rank(S.mode)){ target=rec; immediate=true; why=`Commander orders ${M[rec].name}.`; }
+  } else if(rank(rec)<rank(S.mode) || (foodCrisis && rank(feasible)<rank(S.mode))){ // step-up candidate, one level at a time
+    const next=MODES[rank(S.mode)-1];
+    const gatesClear=!Object.values(gate).some(Boolean);
+    if((rhi>=BAND[next]+5||foodCrisis) && rank(feasible)<=rank(next) && gatesClear){ S.above++; } else S.above=0;
+    if(S.above>=2) human={from:S.mode,to:next,rhi,crisis:foodCrisis&&rhi<BAND[next]+5};
+  } else S.above=0;
+
+  // human validation for step-up
+  if(human){
+    const txt=(human.crisis?`Stored food is exhausted, and power and water can now support ${M[human.to].name}. Growing more food outweighs the low RHI (${rhi.toFixed(1)}). ANI recommends stepping up from ${M[human.from].name}.`:`RHI has held at ${rhi.toFixed(1)} (≥ ${BAND[human.to]+5}) for two sols with all gates clear. ANI recommends stepping up from ${M[human.from].name} to ${M[human.to].name}.`)+(human.from==='S'?' Leaving Servare needs Commander approval.':'');
+    if(settings.manual){ pending={type:'up',to:human.to,txt,t}; showApproval(txt); S.above=0; return finishSol(t,{act,gate,sc,rhi,band,feasible,availPower,cap,fseA,nsA,waterNeed,commanded,deferredUp:true}); }
+    target=human.to; why=txt+(human.from==='S'?' Commander, FSE and Nutrition Specialist validate.':' Food Systems Engineer and Nutrition Specialist validate.');
+    S.above=0;
+  }
+  if(target!==S.mode){ changeMode(target,t,why,immediate); }
+  return finishSol(t,{act,gate,sc,rhi,band,feasible,availPower,cap,fseA,nsA,waterNeed,commanded});
+}
+function evaKcal(){return settings.eva/7*200;}
+function changeMode(m,t,why,immediate){
+  const up=rank(m)<rank(S.mode);
+  log(t,(up?'Step up → ':'Step down → ')+M[m].name+'. '+why,'m');
+  if(!up){ S.cfEntry=S.cf; }
+  S.mode=m; S.modeDay=0; S.below=0; S.above=0;
+}
+function fire(e,t){
+  const d=EV[e.t];
+  let msg=d.label;
+  if(e.t==='dust'||e.t==='bus') msg+=`: ${e.p.avail}% of nominal power for ${e.dur} sols.`;
+  if(e.t==='blight'){ S.blights.push({sol:t,sev:e.p.sev/100}); msg+=`: ${e.p.sev}% of canopy to be sacrificed after the 5-sol protected harvest.`; }
+  if(e.t==='capture') msg+=`: capture falls to ${e.p.cap}% for ${e.dur} sols.`;
+  if(e.t==='watergate') msg+=`: ${e.p.divert}% of condensate diverted to the hold tank. Return path closed.`;
+  if(e.t==='storage'){ const lost=Math.round(S.cubes*e.p.lose/100); S.cubes-=lost; msg+=`: ${fmt(lost)} cubes held and disposed of.`; }
+  if(e.t==='lot'){ const lost=Math.min(100,S.cubes); S.cubes-=lost; msg+=`: lot of ${lost} cubes held, fails verification, disposed of.`; }
+  if(e.t==='sanit') msg+=`: no cube batches or Fermentary work for ${e.dur} sols.`;
+  if(e.t==='bio') msg+=`: vessels isolated, cultures on hold for ${e.dur} sols.`;
+  if(e.t==='illness') msg+=`: ${e.p.role==='FSE'?'Food Systems Engineer':'Nutrition Specialist'} at ${e.p.avail}% for ${e.dur} sols.`;
+  if(e.t==='data') msg+=`: ${e.p.valid}% of required records valid for ${e.dur} sols.`;
+  if(e.t==='reserve') msg+=`: reserve locked pending verification for ${e.dur} sols.`;
+  if(e.t==='drill') msg+=`: ${M[e.p.mode].name} for ${e.dur} sols.`;
+  log(t,msg,'g');
+}
+function finishSol(t,x){
+  S.t=t; S.modeDay++;
+  const m=S.mode, d=S.modeDay;
+  // crop factor
+  if(S.cf>M[m].plateau+1e-9 || (m!=='F' && d<=30 && SCHED[m](d)<S.cf)) S.cf=Math.min(S.cfEntry,SCHED[m](d));
+  else if(S.cf<M[m].plateau) S.cf=Math.min(M[m].plateau,S.cf+RECOV);
+  const cea=CEA_NOM*settings.yield*S.cf*S.health;
+  const fermOn=!x.gate.bio && !x.gate.sanit;
+  const fermK=settings.ferm&&fermOn?M[m].fermK:0;
+  const fermKg=fermOn?M[m].ferm:0;
+  const demand=DEMAND+evaKcal();
+  const insitu=Math.min(demand,cea+fermK);
+  let need=demand-insitu, earth=Math.min(need,S.earth); S.earth-=earth; need-=earth;
+  let res=0;
+  if(need>0.5){
+    if(!x.gate.reserve){
+      if(!S.reserveOpened){
+        if(settings.manual && !pending && t>=(S.askAfter||0)){ pending={type:'reserve',t,txt:'Non-reserve Earth food is exhausted and the crew feeding floor is threatened. Open the locked reserve to keep everyone at 3,035 kcal? This needs Commander authority.'}; showApproval(pending.txt); }
+        else if(!settings.manual){ S.reserveOpened=true; log(t,'Non-reserve Earth food exhausted; feeding floor threatened. Commander authorizes opening the locked reserve; Nutrition Specialist confirms the emergency menu.','h'); }
+      }
+      if(S.reserveOpened){ res=Math.min(need,S.reserve); S.reserve-=res; need-=res; }
+    }
+  }
+  const unmet=Math.max(0,need);
+  if(unmet>1){ S.breaches++; if(S.breaches===1||t%10===0) log(t,`Feeding floor breached by ${fmt(unmet)} kcal. Any rationing needs mission and medical authority.`,'g'); }
+  // cubes
+  S.cubes=Math.max(0,S.cubes-CUBES_DAY);
+  if(!x.gate.sanit && m!=='S' && t%7===0 && x.nsA>0){ S.cubes+=Math.min(CUBE_LINE,CUBES_MAX-S.cubes); }
+  // atmosphere & water
+  const lf=M[m].lf*S.health;
+  const o2=O2_FULL*MCR*lf, co2=CO2_FULL*MCR*lf;
+  const transp=TRANSP*lf, recov=transp*x.cap, makeup=x.waterNeed(m);
+  const powerUse=Math.min(M[m].power,x.availPower);
+  // cumulative
+  S.cum.insitu+=insitu; S.cum.earth+=earth; S.cum.reserve+=res; S.cum.demand+=demand; S.cum.unmet+=unmet;
+  S.modeSols[m]++; S.minRhi=Math.min(S.minRhi,x.rhi);
+  const snap={t,mode:m,rhi:x.rhi,band:x.band,feasible:x.feasible,sc:{...x.sc},gate:{...x.gate},cea,fermK,fermKg,earth,res,unmet,demand,insitu,
+    cubes:S.cubes,earthLeft:S.earth,reserveLeft:S.reserve,reserveOpened:S.reserveOpened,o2,co2,transp,recov,makeup,cap:x.cap,
+    waterAvail:settings.water,powerNeed:M[m].power,powerAvail:x.availPower,powerUse,fseA:x.fseA,nsA:x.nsA,
+    share:S.cum.insitu/S.cum.demand,cf:S.cf,health:S.health,events:x.act.map(e=>e.t)};
+  hist.push(snap);
+  if(t>=SOLS){ finished=true; stop(); log(t,'Mission complete.','h'); showReport(); }
+  return true;
+}
+
+/* ================= APPROVAL ================= */
+function showApproval(txt){ $('apText').textContent=txt; $('approve').classList.add('show'); stop();
+  const r=$('approve').getBoundingClientRect(); if(r.top<80||r.bottom>innerHeight) $('approve').scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}); }
+function resolve(yes){
+  if(!pending) return;
+  const p=pending; pending=null; $('approve').classList.remove('show');
+  if(p.type==='up'){ if(yes){ changeMode(p.to,p.t,'Approved by you (crew validation).',false); } else log(p.t,'You held the current mode. ANI will re-evaluate.','h'); }
+  if(p.type==='reserve'){
+    if(yes){ S.reserveOpened=true; log(p.t,'You authorized opening the locked reserve.','h');
+      const last=hist[hist.length-1]; // feed today's remaining gap from reserve
+      if(last && last.unmet>0){ const r=Math.min(last.unmet,S.reserve); S.reserve-=r; last.res+=r; last.unmet-=r; S.cum.reserve+=r; S.cum.unmet-=r; last.reserveLeft=S.reserve; last.reserveOpened=true; if(last.unmet<=1) S.breaches=Math.max(0,S.breaches-1); }
+    } else { S.askAfter=p.t+5; log(p.t,'Reserve kept locked. The crew is short of the 3,035 kcal floor. ANI will ask again in 5 sols.','g'); }
+  }
+  render();
+}
+
+/* ================= LOOP ================= */
+function play(){ if(finished||pending) return; if(timer) return stop();
+  $('playLbl').textContent='Pause'; $('playIcon').setAttribute('d','M6 4h4v16H6zM14 4h4v16h-4z');
+  const tick=()=>{ const n=speed>=500?20:1; for(let i=0;i<n;i++){ if(!step()) break; if(pending||finished) break; } sel=null; render();
+    if(finished||pending){ stop(); return; } timer=setTimeout(tick,speed>=500?16:1000/speed); };
+  tick();
+}
+function stop(){ clearTimeout(timer); timer=null; $('playLbl').textContent=finished?'Mission complete':(S&&S.t>0?'Resume':'Run mission'); $('playIcon').setAttribute('d','M7 4v16l13-8z'); }
+function reset(){
+  stop(); readSettings(); S=freshState(); hist=[]; logItems=[]; finished=false; pending=null; sel=null;
+  $('approve').classList.remove('show'); $('report').classList.remove('show');
+  log(0,`Mission start: Florere, ${fmt(CUBES_MAX)} cubes in the pantry, ${fmt(S.earth)} kcal non-reserve Earth food, ${fmt(RESERVE)} kcal locked reserve.`,'h');
+  render(); stop();
+}
+
+/* ================= LOG ================= */
+function log(t,msg,cls=''){ logItems.unshift({t,msg,cls}); if(logItems.length>400) logItems.pop(); }
+function renderLog(){
+  $('log').innerHTML=logItems.map(l=>`<li class="${l.cls}"><b>SOL ${String(l.t).padStart(3,'0')}</b><span>${l.msg}</span></li>`).join('');
+}
+
+/* ================= RENDER ================= */
+function render(){
+  const h=sel!=null?hist[sel]:hist[hist.length-1];
+  const t=h?h.t:0, m=h?h.mode:'F';
+  $('solNum').textContent=t; $('prog').style.width=(t/SOLS*100)+'%';
+  $('viewing').textContent=sel!=null?`Viewing sol ${t}`:'';
+  $('modePill').style.setProperty('--mc',M[m].color); $('modeName').textContent=M[m].name; $('modeIntent').textContent=M[m].intent;
+  // ladder
+  $('ladder').innerHTML=MODES.map(k=>`<div class="rung ${k===m?'on':''} ${h&&k===h.band?'rec':''}" style="--mc:${M[k].color}"><b>${M[k].name}</b><span>${M[k].intent}</span></div>`).join('');
+  const rhi=h?h.rhi:100, sc=h?h.sc:{power:1,water:1,production:1,pantry:1,labor:1,data:1};
+  $('rhiNum').innerHTML=rhi.toFixed(1)+'<small>/100</small>';
+  $('bandMark').style.left=rhi+'%';
+  const bandM=h?h.band:'F'; $('bandSays').textContent=M[bandM].name; $('bandSays').style.color=M[bandM].color;
+  const names={power:'Power',water:'Water',production:'Production',pantry:'Pantry',labor:'Labor',data:'Data'};
+  $('comps').innerHTML=Object.keys(W).map(k=>`<div class="comp"><span class="lbl">${names[k]} ·${Math.round(W[k]*100)}</span><span class="trk"><i style="width:${sc[k]*100}%;background:${sc[k]>=.85?'#4E7A4E':sc[k]>=.6?'#C08A2E':'#B52318'}"></i></span><span class="v">${(sc[k]*W[k]*100).toFixed(1)}</span></div>`).join('');
+  const g=h?h.gate:{};
+  $('gates').innerHTML=GATES.map(([k,l])=>`<div class="gate ${g[k]?'trip':''}"><i></i>${l}</div>`).join('');
+  // verdict
+  let v='All gates clear. Resources support the full table.';
+  if(h){
+    const tripped=GATES.filter(([k])=>g[k]).map(x=>x[1].toLowerCase());
+    const parts=[];
+    if(tripped.length) parts.push(`Gate tripped: ${tripped.join(', ')}. Affected lots or streams are held before any score is used.`);
+    if(h.feasible!=='F') parts.push(`Verified power and water can support at most ${M[h.feasible].name}.`);
+    if(h.band!==m && rank(h.band)>rank(m)) parts.push(`RHI points to ${M[h.band].name}; a step-down needs two low sols in a row.`);
+    if(h.band!==m && rank(h.band)<rank(m)) parts.push(`RHI supports ${M[h.band].name}; step-up needs +5 points for two sols, clear gates and crew validation.`);
+    if(h.unmet>1) parts.push(`Crew short by ${fmt(h.unmet)} kcal today.`);
+    if(!parts.length) parts.push(`Holding ${M[m].name}. ${m==='F'?'Full table, all inputs healthy.':'Crops recovering; pantry bridging the lag.'}`);
+    v=parts.join(' ');
+  }
+  $('verdict').innerHTML='<b>ANI recommendation</b><span>'+v+'</span>';
+  // food
+  const dem=h?h.demand:DEMAND, cea=h?h.cea:CEA_NOM*settings.yield, fk=h?h.fermK:0, ea=h?h.earth:DEMAND-CEA_NOM*settings.yield, rs=h?h.res:0, um=h?h.unmet:0;
+  const segs=[cea,fk,ea,rs,um]; [...$('fMeter').children].forEach((el,i)=>el.style.width=(segs[i]/dem*100)+'%');
+  $('fPer').innerHTML=fmt((dem-um)/CREW)+'<small>kcal</small>'; $('fPer').classList.toggle('warn',um>1);
+  $('fShare').innerHTML=(h?(h.share*100).toFixed(1):'–')+'<small>%</small>';
+  $('fShare').classList.toggle('warn',h&&h.share<.5); $('fShare').classList.toggle('ok',h&&h.share>=.5);
+  $('fDem').textContent=fmt(dem); $('fCea').textContent=fmt(cea); $('fFerm').textContent=fmt(fk); $('fEarth').textContent=fmt(ea); $('fRes').textContent=fmt(rs);
+  // pantry
+  const cubes=h?h.cubes:CUBES_MAX, eL=h?h.earthLeft:S.earth, rL=h?h.reserveLeft:RESERVE;
+  $('pCubes').innerHTML=(cubes/CUBES_DAY).toFixed(1)+'<small>sols</small>'; $('pCubes').classList.toggle('warn',cubes/CUBES_DAY<7);
+  const e0=EARTH_NR*(1+settings.margin);
+  $('pEarth').innerHTML=(eL/e0*100).toFixed(1)+'<small>%</small>';
+  $('pCubeN').textContent=`${fmt(cubes)} of ${fmt(CUBES_MAX)}`;
+  $('pEarthK').textContent=fmt(eL)+' kcal';
+  const draw=Math.max(1,(h?h.earth:DEMAND-CEA_NOM));
+  $('pEarthD').textContent=eL<1?'Exhausted':fmt(Math.min(9999,eL/draw))+' sols'; $('pEarthD').classList.toggle('warn',eL<1||eL/draw<SOLS-t-0.5);
+  $('pRes').textContent=`${fmt(rL)} kcal · ${(rL/DEMAND).toFixed(1)} sols`;
+  const rOpen=h&&h.reserveOpened; $('pResS').textContent=(h&&h.gate.reserve)?'Alarm · locked':rOpen?'Opened (Commander)':'Locked';
+  $('pResS').className=rOpen||(h&&h.gate.reserve)?'warn':'ok';
+  // atmosphere
+  const o2=h?h.o2:O2_FULL*MCR, co2=h?h.co2:CO2_FULL*MCR;
+  $('aO2').innerHTML=o2.toFixed(1)+'<small>kg</small>'; $('aPct').innerHTML=fmt(o2/O2_CREW*100)+'<small>%</small>';
+  const amax=Math.max(o2,O2_CREW)*1.05; $('aBarP').style.width=(o2/amax*100)+'%'; $('aBarC').style.width=(O2_CREW/amax*100)+'%';
+  $('aCrewO2').textContent=O2_CREW.toFixed(2); $('aCO2').textContent=co2.toFixed(1); $('aCrewCO2').textContent=CO2_CREW.toFixed(2);
+  // water
+  const need=h?h.makeup:TRANSP*(1-settings.cap)+PROC_LOSS, have=settings.water;
+  $('wNeed').innerHTML=fmt(need)+'<small>L</small>'; $('wNeed').classList.toggle('warn',need>have);
+  $('wHave').innerHTML=fmt(have)+'<small>L</small>';
+  const wmax=Math.max(need,have)*1.05; $('wBarN').style.width=(need/wmax*100)+'%'; $('wBarH').style.width=(have/wmax*100)+'%';
+  $('wTr').textContent=fmt(h?h.transp:TRANSP); $('wRec').textContent=fmt(h?h.recov:TRANSP*settings.cap); $('wCap').textContent=Math.round((h?h.cap:settings.cap)*100)+'%';
+  // power
+  const pN=h?h.powerNeed:M.F.power, pA=h?h.powerAvail:M.F.power, pU=h?h.powerUse:M.F.power;
+  $('pwNeed').textContent=fmt(pN); $('pwHave').textContent=fmt(pA); $('pwHave').classList.toggle('warn',pA<pN);
+  const nonCea=Math.min(pU,149.96), ceaP=Math.max(0,pU-nonCea), pmax=Math.max(M.F.power,pA);
+  const pw=[ceaP,nonCea,Math.max(0,pA-pU)]; [...$('pwMeter').children].forEach((el,i)=>el.style.width=(pw[i]/pmax*100)+'%');
+  $('pwKw').textContent=(pU/24.6597).toFixed(1)+' kW'; $('pwFerm').textContent=(h?h.fermKg:20)+' kg/sol';
+  // nutrition
+  $('nSub').textContent=M[m].nut;
+  const fresh=h?(h.cea+h.fermK)/Math.max(1,h.demand-h.unmet):CEA_NOM*settings.yield/DEMAND;
+  $('nFresh').innerHTML=(fresh*100).toFixed(1)+'<small>%</small>';
+  $('nFloor').textContent=um>1?'Breached':'Met'; $('nFloor').className='big '+(um>1?'warn':'ok');
+  $('nGreens').textContent=M[m].greens; $('nMicro').textContent=M[m].micro;
+  // labor
+  const fA=h?h.fseA:45, nA=h?h.nsA:45;
+  $('lFse').style.width=(M[m].fse/45*100)+'%'; $('lNs').style.width=(M[m].ns/45*100)+'%';
+  $('lFse').style.background=fA<M[m].fse?'#B52318':'#A85D3C'; $('lNs').style.background=nA<M[m].ns?'#B52318':'#A85D3C';
+  $('lFseV').textContent=M[m].fse.toFixed(1)+' h'; $('lNsV').textContent=M[m].ns.toFixed(1)+' h';
+  $('lReq').textContent=`${M[m].fse.toFixed(1)} · ${M[m].ns.toFixed(1)} h/wk`;
+  $('lAv').textContent=`${fmt(fA,0)} · ${fmt(nA,0)} h/wk`; $('lAv').classList.toggle('warn',fA<M[m].fse||nA<M[m].ns);
+  $('lEva').textContent=fmt(evaKcal())+' kcal/sol';
+  renderTimeline(); renderLog(); renderEvents();
+}
+
+/* ================= TIMELINE ================= */
+const TL={x0:38,x1:990,y0:14,y1:200,ribbon:[210,224]};
+function sx(t){return TL.x0+(t-0.5)/SOLS*(TL.x1-TL.x0);}
+function renderTimeline(){
+  const sv=$('tl'); const H=TL.y1-TL.y0; const y=v=>TL.y1-v*H;
+  let s='';
+  // grid
+  [0,.25,.5,.75,1].forEach(v=>{ s+=`<line x1="${TL.x0}" x2="${TL.x1}" y1="${y(v)}" y2="${y(v)}" stroke="rgba(59,46,32,.12)"/>`; s+=`<text x="${TL.x0-6}" y="${y(v)+3}" text-anchor="end">${v*100}%</text>`; });
+  s+=`<line x1="${TL.x0}" x2="${TL.x1}" y1="${y(.5)}" y2="${y(.5)}" stroke="#4E7A4E" stroke-dasharray="3 4" opacity=".7"/><text x="${TL.x1}" y="${y(.5)-4}" text-anchor="end" style="fill:#4E7A4E">50% in-situ line</text>`;
+  for(let t=0;t<=SOLS;t+=50){ s+=`<text x="${sx(t)}" y="252" text-anchor="middle">${t}</text>`; }
+  // events
+  events.forEach(e=>{ const x=sx(e.sol), w=Math.max(2,(e.dur||1)/SOLS*(TL.x1-TL.x0)); s+=`<rect x="${x}" y="${TL.y0}" width="${w}" height="${H}" fill="${EV[e.t].color}" opacity=".10"/><rect x="${x}" y="${TL.y0-6}" width="2.5" height="10" fill="${EV[e.t].color}"/>`; });
+  // ribbon
+  const bw=(TL.x1-TL.x0)/SOLS;
+  for(let i=0;i<hist.length;){ let j=i; while(j+1<hist.length&&hist[j+1].mode===hist[i].mode) j++;
+    s+=`<rect x="${(sx(hist[i].t)-bw/2).toFixed(2)}" y="${TL.ribbon[0]}" width="${((j-i+1)*bw).toFixed(2)}" height="14" fill="${M[hist[i].mode].color}"/>`; i=j+1; }
+  s+=`<rect x="${TL.x0}" y="${TL.ribbon[0]}" width="${TL.x1-TL.x0}" height="14" fill="none" stroke="rgba(59,46,32,.25)"/>`;
+  s+=`<text x="${TL.x0-6}" y="${TL.ribbon[0]+11}" text-anchor="end">Mode</text>`;
+  if(hist.length){
+    const line=(f,col,wd,dash='')=>`<polyline fill="none" stroke="${col}" stroke-width="${wd}" ${dash?`stroke-dasharray="${dash}"`:''} stroke-linejoin="round" points="${hist.map(p=>`${sx(p.t).toFixed(1)},${y(clamp(f(p))).toFixed(1)}`).join(' ')}"/>`;
+    const e0=EARTH_NR*(1+settings.margin);
+    s+=line(p=>p.reserveLeft/RESERVE,'#B52318',1.6,'5 4');
+    s+=line(p=>p.earthLeft/e0,'#BE8A3E',2);
+    s+=line(p=>p.insitu/p.demand,'#4E7A4E',2);
+    s+=line(p=>p.rhi/100,'#3B2E20',2);
+  }
+  // cursor
+  const c=sel!=null?hist[sel]:hist[hist.length-1];
+  if(c){ s+=`<line x1="${sx(c.t)}" x2="${sx(c.t)}" y1="${TL.y0}" y2="${TL.ribbon[1]}" stroke="#B52318" stroke-width="1.2"/>`; }
+  sv.innerHTML=s;
+}
+function pick(ev){
+  if(!hist.length) return;
+  const r=$('tl').getBoundingClientRect(); const px=(ev.touches?ev.touches[0].clientX:ev.clientX)-r.left;
+  const vx=px/r.width*1000; const t=Math.round((vx-TL.x0)/(TL.x1-TL.x0)*SOLS+0.5);
+  const i=clamp(t-1,0,hist.length-1); sel=(i===hist.length-1)?null:i; render();
+}
+$('tl').addEventListener('pointermove',e=>{ if(e.pointerType==='mouse'||e.buttons) pick(e); });
+$('tl').addEventListener('pointerdown',pick);
+$('tl').addEventListener('pointerleave',()=>{ if(sel!=null){ sel=null; render(); } });
+
+/* ================= REPORT ================= */
+function showReport(){
+  const c=S.cum, share=c.insitu/c.demand;
+  $('repSub').textContent=share>=.5?`The mission closed with ${(share*100).toFixed(1)}% of calories grown in situ, above the 50% rule.`:`The mission closed at ${(share*100).toFixed(1)}% in-situ, below the 50% rule.`;
+  $('repModes').innerHTML=MODES.map(k=>`<i style="width:${S.modeSols[k]/SOLS*100}%;background:${M[k].color}" title="${M[k].name}: ${S.modeSols[k]} sols"></i>`).join('');
+  const st=[
+    [(share*100).toFixed(1)+'%','In-situ share of mission calories'],
+    [fmt(c.earth),'kcal of non-reserve Earth food used'],
+    [fmt(c.reserve),'kcal drawn from the locked reserve'],
+    [S.breaches?S.breaches+(S.breaches===1?' sol':' sols'):'None','Sols below the 3,035 kcal floor'],
+    [S.minRhi.toFixed(1),'Lowest RHI'],
+    ...MODES.map(k=>[S.modeSols[k]+(S.modeSols[k]===1?' sol':' sols'),'in '+M[k].name])];
+  $('repStats').innerHTML=st.map(([b,s])=>`<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('');
+  $('report').classList.add('show');
+}
+
+/* ================= EVENTS UI ================= */
+function evText(e){
+  const d=EV[e.t]; let s=d.label;
+  if(e.t==='dust'||e.t==='bus') s+=` · ${e.p.avail}% power`;
+  if(e.t==='blight') s+=` · ${e.p.sev}% canopy`;
+  if(e.t==='capture') s+=` · ${e.p.cap}% capture`;
+  if(e.t==='watergate') s+=` · ${e.p.divert}% diverted`;
+  if(e.t==='storage') s+=` · ${e.p.lose}% cubes lost`;
+  if(e.t==='illness') s+=` · ${e.p.role} at ${e.p.avail}%`;
+  if(e.t==='data') s+=` · ${e.p.valid}% valid`;
+  if(e.t==='drill') s+=` · ${M[e.p.mode].name}`;
+  return s;
+}
+function renderEvents(){
+  const now=S?S.t:0;
+  const list=events.map((e,i)=>({e,i})).sort((a,b)=>a.e.sol-b.e.sol);
+  $('evList').innerHTML=list.length?list.map(({e,i})=>`<li style="--ec:${EV[e.t].color}" class="${now>=e.sol+(e.dur||1)-1&&now>0?'done':''}"><b>SOL ${e.sol}${e.dur>1?'–'+(e.sol+e.dur-1):''}</b><span>${evText(e)}</span><button type="button" data-rm="${i}" aria-label="Remove ${EV[e.t].label}">×</button></li>`).join('')
+    :'<li class="empty">No events. A clean nominal mission.</li>';
+}
+$('evList').addEventListener('click',e=>{ const b=e.target.closest('[data-rm]'); if(!b) return; const i=+b.dataset.rm;
+  if(S&&S.t>=events[i].sol){ return; } events.splice(i,1); $('preset').value='custom'; render(); });
+function buildEvForm(){
+  const k=$('evType').value, d=EV[k];
+  $('evDesc').textContent=d.desc;
+  $('durWrap').style.display=d.dur?'':'none'; if(d.dur) $('evDur').value=d.dur;
+  $('evParams').innerHTML=d.p.map(([id,label,def,min,max,unit])=>{
+    if(unit==='role') return `<div class="field"><label for="ep_${id}">${label}</label><select id="ep_${id}"><option value="NS">Nutrition Specialist</option><option value="FSE">Food Systems Engineer</option></select></div>`;
+    if(unit==='mode') return `<div class="field"><label for="ep_${id}">${label}</label><select id="ep_${id}">${MODES.map(m=>`<option value="${m}" ${m===def?'selected':''}>${M[m].name}</option>`).join('')}</select></div>`;
+    return `<div class="field"><label for="ep_${id}">${label} <output id="eo_${id}">${def}${unit}</output></label><input type="range" id="ep_${id}" min="${min}" max="${max}" value="${def}" oninput="document.getElementById('eo_${id}').textContent=this.value+'${unit}'"></div>`;
+  }).join('');
+}
+$('evType').innerHTML=Object.entries(EV).map(([k,d])=>`<option value="${k}">${d.label}</option>`).join('');
+$('evType').addEventListener('change',buildEvForm);
+$('addEv').addEventListener('click',()=>{
+  const k=$('evType').value, d=EV[k]; const p={};
+  d.p.forEach(([id,,,, ,unit])=>{ const el=$('ep_'+id); p[id]=(unit==='role'||unit==='mode')?el.value:+el.value; });
+  let sol=clamp(+$('evSol').value||1,1,SOLS);
+  if(S&&S.t>=sol) sol=S.t+1;
+  const dur=d.dur?clamp(+$('evDur').value||1,1,200):1;
+  events.push({t:k,sol,dur,p}); $('preset').value='custom'; render();
+});
+
+/* ================= WIRING ================= */
+function loadPreset(){ events=JSON.parse(JSON.stringify(PRESETS[$('preset').value])); reset(); }
+$('preset').addEventListener('change',loadPreset);
+$('playBtn').addEventListener('click',play);
+$('stepBtn').addEventListener('click',()=>{ if(timer) stop(); if(step()) { sel=null; render(); } stop(); });
+$('resetBtn').addEventListener('click',reset);
+$('apYes').addEventListener('click',()=>resolve(true));
+$('apNo').addEventListener('click',()=>resolve(false));
+document.querySelectorAll('[data-speed]').forEach(b=>b.addEventListener('click',()=>{ speed=+b.dataset.speed;
+  document.querySelectorAll('[data-speed]').forEach(x=>x.setAttribute('aria-pressed',x===b)); }));
+const bindOut=(id,out,f)=>{ const el=$(id); const u=()=>{ $(out).textContent=f(el.value); }; el.addEventListener('input',u); u(); };
+bindOut('sCap','oCap',v=>v+'%'); bindOut('sWater','oWater',v=>v+' L/sol'); bindOut('sMargin','oMargin',v=>v+'%'); bindOut('sEva','oEva',v=>v+' h');
+['sYield','sCap','sWater','sMargin','sEva','sFerm','sManual'].forEach(id=>$(id).addEventListener('change',reset));
+// crop table
+$('cropTbl').querySelector('tbody').innerHTML=CROPS.map(c=>`<tr><td>${c[0]}</td><td>${c[1].toFixed(2)}</td><td>${fmt(c[2])}</td><td>${c[3].toFixed(2)}</td><td>${c[5].toFixed(2)}</td></tr>`).join('')
+  +`<tr class="tot"><td>Total</td><td>${fmt(CROPS.reduce((s,c)=>s+c[1],0),2)}</td><td>${fmt(CROPS.reduce((s,c)=>s+c[2],0))}</td><td>${fmt(O2_FULL,1)} kg</td><td>${fmt(CROPS.reduce((s,c)=>s+c[1]*c[5],0))} L</td></tr>`
+  +`<tr><td colspan="5" style="text-align:left;color:var(--ink-2)">* ANI proxy crops using the closest BVAD rates. Herbs combine basil, cilantro, parsley, chives, mint and oregano/thyme.</td></tr>`;
+buildEvForm(); loadPreset();
+window.__ani={get S(){return S}, get hist(){return hist}, step, reset, setEvents:e=>{events=e;}, M};
+})();
+</script>
+</body>
+
+</html>
